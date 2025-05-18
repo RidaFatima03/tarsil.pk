@@ -91,11 +91,49 @@ export async function POST(request: NextRequest) {
 
 async function storeUserSessionInRedis(sessionId: string, userData: UserData): Promise<void> {
     try {
-        await redis.setex(
+        await redis.hset(
             sessionId,
-            userData.tokenExpiresInSeconds,
-            JSON.stringify(userData)
-        )
+            {
+                personId: userData.personId,
+                name: userData.name,
+                companyId: userData.companyId,
+                companyName: userData.companyName,
+                companyPhoneNo: userData.companyPhoneNo,
+                companyAddress: userData.companyAddress,
+                companyNTN: userData.companyNTN,
+                companySTRN: userData.companySTRN,
+                domainName: userData.domainName,
+                countryRegion: userData.countryRegion,
+                industryId: userData.industryId,
+                personTypeId: userData.personTypeId,
+                fbrPosId: userData.fbrPosId,
+                isMessageToCustomerEnabled: userData.isMessageToCustomerEnabled,
+                isCompanySetupCompleted: userData.isCompanySetupCompleted,
+                isPasswordSet: userData.isPasswordSet,
+                isCompanyEmailVerified: userData.isCompanyEmailVerified,
+                isCompanyPhoneVerified: userData.isCompanyPhoneVerified,
+                resetPassword: userData.resetPassword,
+                haveNonDisposableItem: userData.haveNonDisposableItem,
+                haveMultipleNonDisposableItems: userData.haveMultipleNonDisposableItems,
+                email: userData.email,
+                phoneNo: userData.phoneNo,
+                address: userData.address,
+                latLng: userData.latLng,
+                token: userData.token,
+                refreshToken: userData.refreshToken,
+            }
+        );
+
+        if (userData.rights) {
+            const rightsArray = userData.rights.split(",");
+            if (rightsArray.length > 0) {
+                await redis.sadd(`${sessionId}:rights`, ...rightsArray);
+            }
+        }
+
+        await redis.expire(sessionId, userData.tokenExpiresInSeconds);
+        await redis.expire(`${sessionId}:rights`, userData.tokenExpiresInSeconds);
+
     } catch (error) {
         console.error("Failed to store session in Redis:", error);
         throw error;

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getUserRights } from "@/lib/auth-utils";
+import redis from "@/lib/redis";
 
 export async function GET(request: NextRequest) {
     try {
@@ -13,11 +13,11 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        const userRights = await getUserRights(sessionId);
+        const userRights = await redis.smembers(`${sessionId}:rights`);
 
         return NextResponse.json({
             success: true,
-            rights: userRights
+            rights: userRights.map(Number)
         });
     } catch (error) {
         console.error("Error fetching user rights:", error);
