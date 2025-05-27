@@ -33,7 +33,7 @@ export default function LoginForm() {
         localStorage.setItem("sessionId", data.sessionId);
         localStorage.setItem("token", data.token);
 
-        router.push("/dashboard/rights");
+        router.push("/dashboard");
         
         } catch (err) {
         setError('Invalid credentials. Please try again.');

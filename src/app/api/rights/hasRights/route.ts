@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import redis from '@/lib/redis';
-import { Rights } from '@/types/Rights';
+import { Rights } from '@/types/rights';
 
 interface HasRightRequest {
   sessionId: string;
@@ -30,9 +30,12 @@ export async function POST(request: NextRequest) {
         
         const sessionExists = await redis.exists(sessionId);
         if (!sessionExists) {
-            return NextResponse.json({ hasRights: false });
+            return NextResponse.json(
+                { success: false, message: 'Session not found.' },
+                { status: 400 }
+            );
         }
-
+        
         for (const rightId of rightIdsArray) {
             const hasRight = await redis.sismember(`${sessionId}:rights`, rightId.toString());
             if (!hasRight) {
@@ -43,8 +46,8 @@ export async function POST(request: NextRequest) {
     } catch (error) {
         console.error('Error checking rights:', error);
         return NextResponse.json(
-        { success: false, message: 'Error checking rights' },
-        { status: 500 }
+            { success: false, message: 'Error checking rights' },
+            { status: 500 }
         );
     }
 }
