@@ -31,7 +31,7 @@ export default function LoginForm() {
         }
 
         localStorage.setItem("sessionId", data.sessionId);
-        localStorage.setItem("token", data.token);
+        localStorage.setItem("authToken", data.token);
 
         router.push("/dashboard");
         

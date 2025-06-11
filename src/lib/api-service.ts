@@ -1,45 +1,64 @@
-import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 
-export type QueryParams = Record<string, string | number | boolean | null | undefined>;
+class ApiService {
+    private baseUrl: string;
 
-const API_BASE_URL = "http://api.tarsil.pk/api";
-
-const apiClient = axios.create({
-    baseURL: API_BASE_URL,
-    timeout: 10000,
-    headers: {
-        "Content-Type": "application/json"
+    constructor(baseUrl: string) {
+        this.baseUrl = baseUrl;
     }
-});
 
-export interface ApiResponse<T> {
-    status: string,
-    statusCode: number,
-    data: T,
-    message?: string
-}
+    getToken(): string | null {
+        if (typeof window !== "undefined") {
+            return localStorage.getItem('authToken');
+        }
+        return null;
+    }
 
-export async function apiGet<T>(
-    endpoint: string,
-    params?: QueryParams,
-    config?: AxiosRequestConfig
-) : Promise<ApiResponse<T>> {
-    try {
-        const response: AxiosResponse<ApiResponse<T>> = await apiClient.get(endpoint, {
-            ...config,
-            params
-        });
-        return response.data
-    } catch (error) {
-        console.error(`GET request to ${endpoint} failed:`, error);
-        throw error;
+    async get<T>(endpoint: string, params?: Record<string, string | number | boolean>, includeAuthToken = true): Promise<T> {
+        try {
+            const headers: Record<string, string> = {};
+
+            if (includeAuthToken) {
+                const token = this.getToken();
+                if (token) {
+                    headers.Authorization = `Bearer ${token}`;
+                }
+            }
+
+            const response: AxiosResponse<T> = await axios.get(`${this.baseUrl}${endpoint}`, {
+                params,
+                headers,
+                validateStatus: (status) => status < 500,
+            });
+            return response.data;
+        }
+        catch (error) {
+            throw new Error(`GET request failed: ${error}`);
+        }
+    }
+
+    async post<T>(endpoint: string, payload: unknown, includeAuthToken = true): Promise<T> {
+        try {
+            const headers: Record<string, string> = {};
+
+            if (includeAuthToken) {
+                const token = this.getToken();
+                if (token) {
+                    headers.Authorization = `Bearer ${token}`;
+                }
+            }
+
+            const response: AxiosResponse<T> = await axios.post(`${this.baseUrl}${endpoint}`, payload, {
+                headers,
+                validateStatus: (status) => status < 500,
+            });
+            return response.data;
+        }
+        catch (error) {
+            throw new Error(`POST request failed: ${error}`);
+        }
     }
 }
 
-export function setAuthToken(token: string): void {
-    apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-}
-  
-export function clearAuthToken(): void {
-    delete apiClient.defaults.headers.common['Authorization'];
-}
+const apiService = new ApiService("https://api.tarsil.pk/api");
+export default apiService;

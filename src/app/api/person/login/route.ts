@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { apiGet } from '@/lib/api-service';
+import apiService from '@/lib/api-service';
 import redis from "@/lib/redis";
 import { v4 as uuidv4 } from "uuid";
 import { AxiosError } from 'axios';
 
-export interface UserData {
+interface UserData {
     personId: number;
     name: string;
     companyId: number;
@@ -36,23 +36,29 @@ export interface UserData {
     refreshToken: string;
 }
 
+interface LoginResponse {
+    status: string;
+    statusCode: number;
+    data: UserData;
+}
+
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
         const { username, password } = body;
 
         if (!username || !password) {
-        return NextResponse.json(
-            { success: false, message: 'Username and password are required' },
-            { status: 400 }
-        );
+            return NextResponse.json(
+                { success: false, message: 'Username and password are required' },
+                { status: 400 }
+            );
         }
 
-        const loginResponse = await apiGet<UserData>('/person/login', { username, password });
+        const loginResponse = await apiService.get<LoginResponse>('/person/login', { username, password }, false);
 
         if (loginResponse.status !== 'Success') {
         return NextResponse.json(
-            { success: false, message: loginResponse.message || 'Login failed' },
+            { success: false, message: 'Login failed' },
             { status: 401 }
         );
         }

@@ -29,7 +29,7 @@ const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
     };
   
     return (
-        <Box sx={{ display: 'flex' }}>
+        <Box sx={{ display: 'flex', minHeight: '100vh' }}>
             {!isHomePage && (
                 <TarsilSidebar 
                     isSidebarOpen={isSidebarOpen} 
@@ -40,11 +40,11 @@ const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
             <Box 
                 component="main" 
                 sx={{ 
-                flexGrow: 1, 
-                p: 3,
-                ml: !isHomePage && isSidebarOpen ? '270px' : 0,
-                transition: 'margin-left 0.3s ease',
-                width: '100%'
+                    flexGrow: 1, 
+                    width: '100%',
+                    p: 0,
+                    display: 'flex',
+                    flexDirection: 'column'
                 }}
             >
                 {children}
