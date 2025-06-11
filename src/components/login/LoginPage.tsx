@@ -273,7 +273,7 @@ const LoginPage = () => {
               />
 
               <Box textAlign="center" mt={1} mb={2} mr={-53}>
-                <Link href="#" passHref legacyBehavior>
+                <Link href="#" passHref>
                   <Typography
                     component="a"
                     variant="body2"
