@@ -5,7 +5,7 @@ import DashboardCard from "./DashboardCard";
 import dynamic from "next/dynamic";
 import { CircularProgress, Box, TextField, Stack } from "@mui/material";
 import dayjs from "dayjs";
-import ApiService from "@/lib/api-service";
+import apiService from "@/lib/api-service";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -37,7 +37,7 @@ const MonthlySalesCategory = () => {
             
             console.log(`Fetching monthly sales data from ${startDate} to ${endDate}`);
             
-            const response = await ApiService.get<ApiResponse>('/stats/getsalemonthwise', {
+            const response = await apiService.get<ApiResponse>('/stats/getsalemonthwise', {
                 sDate: startDate,
                 eDate: endDate
             }, true);

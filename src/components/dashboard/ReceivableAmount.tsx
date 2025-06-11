@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import DashboardCard from "./DashboardCard";
 import { CircularProgress, Box, Typography } from "@mui/material";
-import ApiService from "@/lib/api-service";
+import apiService from "@/lib/api-service";
 
 interface ApiResponse {
     status: string;
@@ -21,7 +21,7 @@ const ReceivableAmount = () => {
         try {
             console.log('Fetching receivable amount');
             
-            const response = await ApiService.get<ApiResponse>('/stats/getreceivableamount', {}, true);
+            const response = await apiService.get<ApiResponse>('/stats/getreceivableamount', {}, true);
             
             console.log('API Response:', response);
             

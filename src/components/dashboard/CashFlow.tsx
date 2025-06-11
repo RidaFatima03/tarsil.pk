@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import DashboardCard from "./DashboardCard";
 import { CircularProgress, Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, TextField, Stack } from "@mui/material";
 import dayjs from "dayjs";
-import ApiService from "@/lib/api-service";
+import apiService from "@/lib/api-service";
 
 interface CashFlowData {
     acctId: number;
@@ -33,7 +33,7 @@ const CashFlow = () => {
         try {
             console.log(`Fetching cash flow data from ${start} to ${end}`);
             
-            const response = await ApiService.get<ApiResponse>('/stats/getcashandbankbalances', {
+            const response = await apiService.get<ApiResponse>('/stats/getcashandbankbalances', {
                 startDate: start,
                 endDate: end
             }, true);

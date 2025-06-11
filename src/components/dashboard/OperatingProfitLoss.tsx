@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import DashboardCard from "./DashboardCard";
 import { CircularProgress, Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, TextField, Stack } from "@mui/material";
 import dayjs from "dayjs";
-import ApiService from "@/lib/api-service";
+import apiService from "@/lib/api-service";
 
 interface IncomeExpenseData {
     month: string;
@@ -34,7 +34,7 @@ const OperatingProfitLoss = () => {
             
             console.log(`Fetching income/expense data from ${startDate} to ${endDate}`);
             
-            const response = await ApiService.get<ApiResponse>('/stats/getincomeexpensemonthwise', {
+            const response = await apiService.get<ApiResponse>('/stats/getincomeexpensemonthwise', {
                 startDate: startDate,
                 endDate: endDate
             }, true);

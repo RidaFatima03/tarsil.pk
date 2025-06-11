@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import DashboardCard from "./DashboardCard";
 import { CircularProgress, Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, TextField } from "@mui/material";
 import dayjs from "dayjs";
-import ApiService from "@/lib/api-service";
+import apiService from "@/lib/api-service";
 
 interface UserStats {
     userId: number;
@@ -59,7 +59,7 @@ const DayPerformance = () => {
         try {
             console.log(`Fetching comparative stats for ${date}`);
             
-            const response = await ApiService.get<ApiResponse>(`/stats/getusercomparativestats/${date}`, {}, true);
+            const response = await apiService.get<ApiResponse>(`/stats/getusercomparativestats/${date}`, {}, true);
             
             console.log('API Response:', response);
             
