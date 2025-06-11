@@ -1,5 +1,5 @@
-import LoginForm from "../components/LoginForm";
+import LoginPage from "@/components/login/LoginPage";
 
-export default function Home() {
-  return <LoginForm/>
+export default function Page() {
+  return <LoginPage />;
 }
