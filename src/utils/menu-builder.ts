@@ -62,6 +62,9 @@ export async function buildMenu(sessionId: string) {
         Rights.AddProductionDocument,
         Rights.AddWastageDocument,
         Rights.AddCourierBookingDocument,
+        Rights.AddVoucher,
+        Rights.AddDebitNote,
+        Rights.AddCreditNote,
         Rights.ViewSaleReport,
         Rights.ViewPurchaseReport,
         Rights.ViewPartyLedgerReport,
@@ -81,12 +84,15 @@ export async function buildMenu(sessionId: string) {
 
     const menuItems: MenuItem[] = [];
 
-      if (rightsSet.has(Rights.ViewDashboard)) {
+    if (rightsSet.has(Rights.ViewDashboard) || rightsSet.has(Rights.ViewTrackboard)) {
         menuItems.push({
             navlabel: true,
             id: uniqueId(),
-            title: "Dashboard"
+            title: "Overview"
         });
+    }
+    
+    if (rightsSet.has(Rights.ViewDashboard)) {
         menuItems.push({
             id: uniqueId(),
             title: "Dashboard",
@@ -95,11 +101,6 @@ export async function buildMenu(sessionId: string) {
     }
 
     if (rightsSet.has(Rights.ViewTrackboard)) {
-        menuItems.push({
-            navlabel: true,
-            id: uniqueId(),
-            title: "Trackboard"
-        });
         menuItems.push({
             id: uniqueId(),
             title: "Trackboard",
@@ -110,8 +111,8 @@ export async function buildMenu(sessionId: string) {
     menuItems.push({
             navlabel: true,
             id: uniqueId(),
-            title: "Pages"
-    })
+            title: "Management"
+    });
 
     const adminPages: MenuItem[] = [];
 
@@ -123,35 +124,64 @@ export async function buildMenu(sessionId: string) {
         });
     }
 
-    if (
-        rightsSet.has(Rights.ManageCustomers) &&
-        rightsSet.has(Rights.ManageVendors)
-    ) {
-        adminPages.push({ id: uniqueId(), title: "Customers/Vendors", href: "/parties" });
-    } else if (rightsSet.has(Rights.ManageCustomers)) {
-        adminPages.push({ id: uniqueId(), title: "Customers", href: "/parties" });
-    } else if (rightsSet.has(Rights.ManageVendors)) {
-        adminPages.push({ id: uniqueId(), title: "Vendors", href: "/parties" });
+    if (rightsSet.has(Rights.ManageCustomers) && rightsSet.has(Rights.ManageVendors)) {
+        adminPages.push({ 
+            id: uniqueId(),
+            title: "Customers/Vendors",
+            href: "/parties"
+        });
+    } 
+    else if (rightsSet.has(Rights.ManageCustomers)) {
+        adminPages.push({ 
+            id: uniqueId(),
+            title: "Customers",
+            href: "/parties" });
+    } 
+    else if (rightsSet.has(Rights.ManageVendors)) {
+        adminPages.push({
+            id: uniqueId(),
+            title: "Vendors",
+            href: "/parties"
+        });
     }
 
     if (rightsSet.has(Rights.ManageItems)) {
-        adminPages.push({ id: uniqueId(), title: "Items", href: "/items" });
+        adminPages.push({ 
+            id: uniqueId(),
+            title: "Items",
+            href: "/items"
+        });
     }
 
     if (rightsSet.has(Rights.ManageRoles)) {
-        adminPages.push({ id: uniqueId(), title: "Roles", href: "/roles" });
+        adminPages.push({
+            id: uniqueId(),
+            title: "Roles",
+            href: "/roles"
+        });
     }
 
     if (rightsSet.has(Rights.ManageUsers)) {
-        adminPages.push({ id: uniqueId(), title: "Users (Staff)", href: "/users" });
+        adminPages.push({
+            id: uniqueId(),
+            title: "Users (Staff)",
+            href: "/users"
+        });
     }
 
     if (rightsSet.has(Rights.ManageChartOfAccounts)) {
-        adminPages.push({ id: uniqueId(), title: "Chart of Accounts", href: "/chartofaccts" });
+        adminPages.push({
+            id: uniqueId(),
+            title: "Chart of Accounts",
+            href: "/chartofaccts"
+        });
     }
 
     if (adminPages.length > 0) {
-        menuItems.push({ id: uniqueId(), title: "Administration", pages: adminPages });
+        menuItems.push({
+            id: uniqueId(),
+            title: "Administration",
+            pages: adminPages });
     }
 
     const operPages: MenuItem[] = [];
@@ -172,41 +202,94 @@ export async function buildMenu(sessionId: string) {
         [Rights.AddProductionDocument, "Production", "/prod"],
         [Rights.AddWastageDocument, "Breakage/Wastage", "/wastage"],
         [Rights.AddCourierBookingDocument, "Courier Booking", "/courbook"],
-        ];
+    ];
 
     for (const [right, title, href] of ops) {
         if (rightsSet.has(right as Rights)) {
-        operPages.push({ id: uniqueId(), title, href });
+            operPages.push({
+                id: uniqueId(),
+                title,
+                href
+            });
         }
     }
 
     if (operPages.length > 0) {
-        menuItems.push({ id: uniqueId(), title: "Operations", pages: operPages });
+        menuItems.push({
+            id: uniqueId(),
+            title: "Operations",
+            pages: operPages
+        });
     }
 
-    if (
-        [
-        Rights.ViewSaleReport,
-        Rights.ViewPurchaseReport,
-        Rights.ViewPartyLedgerReport,
-        Rights.ViewItemLedgerReport,
-        Rights.ViewStockReport,
-        Rights.ViewPartiesListReport,
-        Rights.ViewPayablesReport,
-        Rights.ViewReceivablesReport,
-        Rights.ViewExpenseReport,
-        Rights.ViewCashFlowReport,
-        Rights.ViewGeneralLedgerReport
-        ].some((r) => rightsSet.has(r))
-    ) {
-        menuItems.push({ id: uniqueId(), title: "Reports", href: "/reports" });
+    const finPages: MenuItem[] = [];
+
+    if (rightsSet.has(Rights.AddVoucher)) {
+        finPages.push({
+            id: uniqueId(),
+            title: "Cash Payment Voucher (CPV)",
+            href: "/cpv"
+        });
+        finPages.push({
+            id: uniqueId(),
+            title: "Bank Payment Voucher (BPV)",
+            href: "/bpv"
+        });
+        finPages.push({
+            id: uniqueId(),
+            title: "Cash Receipt Voucher (CRV)",
+            href: "/crv"
+        });
+        finPages.push({
+            id: uniqueId(),
+            title: "Bank Receipt Voucher (BRV)",
+            href: "/brv"
+        });
+        finPages.push({
+            id: uniqueId(),
+            title: "Journal Voucher (JV)",
+            href: "/jv"
+        });
     }
 
-    if (
-        rightsSet.has(Rights.SendMessage) ||
-        rightsSet.has(Rights.SendWhatsAppMessage)
-    ) {
-        menuItems.push({ id: uniqueId(), title: "Communication", href: "/communication" });
+    if (rightsSet.has(Rights.AddDebitNote)) {
+        finPages.push({
+            id: uniqueId(),
+            title: "Debit Note",
+            href: "/dnv"
+        })
+    }
+
+    if (rightsSet.has(Rights.AddCreditNote)) {
+        finPages.push({
+            id: uniqueId(),
+            title: "Credit Note",
+            href: "/cnv"
+        })
+    }
+
+    if (finPages.length > 0) {
+        menuItems.push({
+            id: uniqueId(),
+            title: "Finances",
+            pages: finPages
+        });
+    }
+
+    if ([Rights.ViewSaleReport, Rights.ViewPurchaseReport, Rights.ViewPartyLedgerReport, Rights.ViewItemLedgerReport, Rights.ViewStockReport, Rights.ViewPartiesListReport, Rights.ViewPayablesReport, Rights.ViewReceivablesReport, Rights.ViewExpenseReport, Rights.ViewCashFlowReport, Rights.ViewGeneralLedgerReport].some((r) => rightsSet.has(r))) {
+        menuItems.push({
+            id: uniqueId(),
+            title: "Reports",
+            href: "/reports"
+        });
+    }
+
+    if (rightsSet.has(Rights.SendMessage) || rightsSet.has(Rights.SendWhatsAppMessage)) {
+        menuItems.push({
+            id: uniqueId(),
+            title: "Communication",
+            href: "/communication"
+        });
     }
 
     menuItems.push({
