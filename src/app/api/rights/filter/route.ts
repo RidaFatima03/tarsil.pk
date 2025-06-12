@@ -12,7 +12,6 @@ export async function POST(request: NextRequest) {
     const body: FilterRightsRequest = await request.json();
     const { sessionId, rightIds } = body;
 
-    // Validation
     if (!sessionId || !Array.isArray(rightIds)) {
       return NextResponse.json(
         { success: false, message: 'sessionId and rightIds[] are required' },
@@ -20,7 +19,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if session exists
     const sessionExists = await redis.exists(sessionId);
     if (!sessionExists) {
       return NextResponse.json(
@@ -29,11 +27,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Fetch user rights from Redis
     const userRights = await redis.smembers(`${sessionId}:rights`);
     const userRightsSet = new Set(userRights.map(Number));
 
-    // Filter only matched rights
     const matchedRights = rightIds.filter((id) => userRightsSet.has(id));
     return NextResponse.json({ matchedRights });
   } catch (error) {
