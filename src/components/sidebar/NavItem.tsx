@@ -1,9 +1,32 @@
 "use client";
 
 import React, { useState } from "react";
-import { ListItemIcon, ListItem, List, styled, ListItemText, useTheme, ListItemButton, Collapse } from "@mui/material";
+import { ListItemIcon, ListItem, List, styled, ListItemText, ListItemButton, Collapse } from "@mui/material";
 import Link from "next/link";
-import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
+import {
+  IconLayoutDashboard,
+  IconMap2,
+  IconBulb,
+  IconReportAnalytics,
+  IconReceipt2,
+  IconAdjustments,
+  IconPoint,
+  IconChevronDown,
+  IconChevronUp,
+  IconSettings,
+  IconFileText,
+} from "@tabler/icons-react";
+
+const iconMap: Record<string, React.ElementType> = {
+  Dashboard: IconLayoutDashboard,
+  Trackboard: IconMap2,
+  Adjustment: IconAdjustments,
+  Administration: IconSettings,
+  Operations: IconFileText,
+  Finances: IconReceipt2,
+  Reports: IconReportAnalytics,
+  "Training Videos": IconBulb,
+};
 
 type NavItem = {
     id?: string;
@@ -29,34 +52,44 @@ interface ItemType {
 const NavItem = ({ item, level = 1, pathDirect, onClick }: ItemType) => {
     const [open, setOpen] = useState<boolean>(false);
 
-    const theme = useTheme();
-
     const hasPages = Boolean(item.pages);
 
-    const ListItemStyled = styled(ListItem)(() => ({
+    const ListItemStyled = styled(ListItem)<{ selected?: boolean }>(({ theme }) => ({
         padding: 0,
         ".MuiButtonBase-root": {
             whiteSpace: "nowrap",
-            marginBotton: "2px",
+            marginBottom: "2px",
             padding: "8px 10px",
             borderRadius: "8px",
-            backgroundColor: level > 1 ? "transparent !important" : "inherit",
-            color: theme.palette.text.primary,
             paddingLeft: "10px",
+            color: theme.palette.primary.main,
+            "& svg": {
+            color: theme.palette.primary.main,
+            },
             "&:hover": {
-                backgroundColor: theme.palette.primary.light,
-                color: theme.palette.primary.main
+            backgroundColor: theme.palette.primary.light,
+            color: theme.palette.primary.main,
+            "& svg": {
+                color: theme.palette.primary.main,
+            },
             },
             "&.Mui-selected": {
-                color: "white",
+            color: "#ffffff",
+            backgroundColor: theme.palette.primary.main,
+            "& svg": {
+                color: "#ffffff",
+            },
+            "&:hover": {
                 backgroundColor: theme.palette.primary.main,
-                "&:hover":  {
-                    backgroundColor: theme.palette.primary.main,
-                    color: "white",
+                color: "#ffffff",
+                "& svg": {
+                color: "#ffffff",
                 },
+            },
             },
         },
     }));
+
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         if (hasPages) {
@@ -81,21 +114,29 @@ const NavItem = ({ item, level = 1, pathDirect, onClick }: ItemType) => {
                     target={item.external ? "_blank" : ""}
                     onClick={handleClick}
                 >
-                    <ListItemText>
-                        <>{item.title}</>
+                    <ListItemIcon sx={{ minWidth: "36px", color: "inherit" }}>
+                        {React.createElement(level > 1 ? IconPoint : (iconMap[item.title || ""] || IconPoint), { size: 25 })}
+                    </ListItemIcon>
+                    <ListItemText
+                        primaryTypographyProps={{
+                            fontWeight: 600,
+                            fontSize: '0.95rem',
+                        }}
+                        >
+                        {item.title}
                     </ListItemText>
                     {hasPages ? (
-                        <ListItemIcon
-                            sx={{
-                                minWidth: "36px",
-                                p: "3px 0",
-                                color: "inherit",
-                                display: "flex",
-                                justifyContent: "flex-end",
-                            }}
-                        >
-                            { open ? <IconChevronUp/> : <IconChevronDown/> }
-                        </ListItemIcon>
+                    <ListItemIcon
+                        sx={{
+                        minWidth: "36px",
+                        p: "3px 0",
+                        color: "inherit",
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        }}
+                    >
+                        {open ? <IconChevronUp /> : <IconChevronDown />}
+                    </ListItemIcon>
                     ) : null}
                 </ListItemButton>
             </ListItemStyled>    

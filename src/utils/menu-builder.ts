@@ -227,22 +227,22 @@ export async function buildMenu(sessionId: string) {
     if (rightsSet.has(Rights.AddVoucher)) {
         finPages.push({
             id: uniqueId(),
-            title: "Cash Payment Voucher (CPV)",
+            title: "Cash Payment Voucher",
             href: "/cpv"
         });
         finPages.push({
             id: uniqueId(),
-            title: "Bank Payment Voucher (BPV)",
+            title: "Bank Payment Voucher",
             href: "/bpv"
         });
         finPages.push({
             id: uniqueId(),
-            title: "Cash Receipt Voucher (CRV)",
+            title: "Cash Receipt Voucher",
             href: "/crv"
         });
         finPages.push({
             id: uniqueId(),
-            title: "Bank Receipt Voucher (BRV)",
+            title: "Bank Receipt Voucher",
             href: "/brv"
         });
         finPages.push({

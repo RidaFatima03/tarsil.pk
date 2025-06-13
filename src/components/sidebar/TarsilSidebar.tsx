@@ -1,6 +1,9 @@
 import React from 'react';
 import { Box, Drawer, Typography } from "@mui/material";
 import SidebarItems from "./SidebarItems";
+import tarsilIcon from "/public/tarsil-icon.ico";
+import Image from "next/image";
+import SidebarProfile from './SidebarProfile';
 
 interface TarsilSidebarProps {
   isSidebarOpen: boolean;
@@ -36,17 +39,19 @@ const TarsilSidebar = ({ isSidebarOpen, onSidebarClose, sessionId }: TarsilSideb
           flexDirection: "column",
           overflow: "hidden" 
         }}>
-          <Box 
+          <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              p: 2,
-              background: (theme) => 
-                `linear-gradient(to right, ${theme.palette.primary.main}, ${theme.palette.info.main})`,
-              color: "white",
+              px: 2,
+              pt: 2,
+              pb: 1, 
+              gap: 2,
+              backgroundColor: "white",
             }}
           >
-            <Typography variant="h5" sx={{ fontWeight: "bold" }}>
+            <Image src={tarsilIcon} alt="Tarsil Logo" width={70} height={70} />
+            <Typography variant="h2" sx={{ fontWeight: "bold", color: "primary.main" }}>
               Tarsil.pk
             </Typography>
           </Box>
@@ -56,6 +61,7 @@ const TarsilSidebar = ({ isSidebarOpen, onSidebarClose, sessionId }: TarsilSideb
               sessionId={sessionId}
             />
           </Box>
+          <SidebarProfile />
         </Box>
       </Drawer>
     </Box>
