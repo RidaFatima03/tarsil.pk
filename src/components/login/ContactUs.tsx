@@ -9,7 +9,15 @@
 
     const ContactUs = () => {
     return (
-        <Box sx={{ p: 2, borderRadius: 2, textAlign: "center" }}>
+        <Box
+          sx={{
+            pt: { xs: 0, sm: 1.5 }, 
+            pb: { xs: 0, sm: 1.5 }, 
+            px: { xs: 0, sm: 2 },  
+            borderRadius: { xs: 0, sm: 2 },  
+            textAlign: "center",
+          }}
+        >
         <Box display="flex" alignItems="center" justifyContent="center" mb={1}>
             <Divider sx={{ flexGrow: 1, borderColor: "white" }} />
             <Typography
@@ -50,7 +58,7 @@
             Email: cs@tarsil.pk
         </Typography>
 
-        <Stack direction="row" justifyContent="center" spacing={1}>
+        <Stack direction="row" justifyContent="center" spacing={1} sx={{ mb: 0 }}>
         <IconButton
             href="https://api.whatsapp.com/send?phone=923011129555"
             target="_blank"

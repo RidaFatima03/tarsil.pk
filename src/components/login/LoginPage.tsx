@@ -45,7 +45,12 @@ const LoginPage = () => {
 
   return (
     <PageContainer title="Tarsil - Login" description="Login page for the Tarsil cloud app">
-      <Box component="main" sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, minHeight: "100vh", overflowX: "hidden", }}>
+      <Box component="main" sx={{
+        display: "flex",
+        flexDirection: { xs: "column", md: "row" },
+        height: { xs: "auto", md: "100vh" },  
+        overflowX: "hidden",
+      }}>
         {/* LEFT PANEL */}
         <Box sx={{
           backgroundImage: "url('/blue-pattern-bg.png')",
@@ -58,29 +63,43 @@ const LoginPage = () => {
           flexDirection: "column",
           position: "relative",
         }}>
-          <Box sx={{
-            display: "flex",
-            alignItems: "center",
-            p: 0.5,
-            mt: 2,
-            backgroundColor: "white",
-            borderRadius: 1,
-            
-            width: "fit-content",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-            ml: 2, // slight offset from left edge
-          }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              px: 1.5,
+              py: 0.8,
+              mt: { xs: 0, md: 2 },
+              ml: { xs: 0, md: 2 },
+              backgroundColor: { xs: "#007bff", md: "white" },  
+              borderRadius: { xs: 0, md: 1 },                 
+              justifyContent: { xs: "center", md: "flex-start" },
+              width: {
+                xs: "100%",         
+                md: "fit-content",  
+              },
+              boxShadow: { xs: "none", md: "0 2px 6px rgba(0,0,0,0.1)" },
+            }}
+          >
             <Image
               src="/tarsil-icon.ico"
               alt="Tarsil.pk Icon"
-              width={75}
-              height={75}
+              width={50}
+              height={50}
               style={{ marginRight: '10px' }}
             />
-            <Typography variant="h2" sx={{ fontWeight: "bold", color: "#007bff" }}>
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight: "bold",
+                color: { xs: "white", md: "#007bff" },
+                fontSize: { xs: "1.5rem", md: "2rem" },
+              }}
+            >
               Tarsil.pk
             </Typography>
           </Box>
+
           <Box
             sx={{
               display: { xs: "none", md: "flex" },
@@ -95,7 +114,8 @@ const LoginPage = () => {
 
           <Box
             sx={{
-              position: "absolute", // stick to bottom-left of parent Box
+              display: { xs: "none", md: "block" },
+              position: "absolute",
               bottom: 16,
               left: 16,
               zIndex: 10,
@@ -122,19 +142,45 @@ const LoginPage = () => {
           sx={{
             backgroundColor: "secondary.light",
             boxShadow: 10,
-            width: { xs: "100vw", md: "42%" }, // increased from 35%
+            width: { xs: "100vw", md: "42%" },
             display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            p: { xs: 3, sm: 5 }, // more padding
+            flexDirection: "column",
+            overflow: "hidden",
           }}
         >
-          <Container maxWidth="sm" sx={{ textAlign: "center" }}>
+          <Box
+            sx={{
+              flex: 1,
+              display: {
+                xs: "block",     
+                md: "flex",       
+              },
+              alignItems: {
+                md: "center",
+              },
+              justifyContent: {
+                md: "center",
+              },
+              height: "100%",         
+              overflowY: "auto",    
+            }}
+          >
+          <Container
+            maxWidth="sm"
+            sx={{
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              flex: 1,
+              gap: 2,
+              pt: 2,
+              pb: 0,
+            }}
+          >
             <Typography
               variant="h3"
               fontWeight="bold"
-              gutterBottom
-              sx={{ fontSize: { xs: "2rem", sm: "2.25rem" } }}
+              sx={{ fontSize: { xs: "0rem", sm: "2.25rem" }, mt: { xs: 0, sm: 2 }, mb: { xs: -5, sm: 3 } }}
             >
               Welcome to Tarsil
             </Typography>
@@ -143,7 +189,7 @@ const LoginPage = () => {
               sx={{
                 display: "flex",
                 justifyContent: "center",
-                mb: 4,
+                mb: 2,
                 gap: 2,
                 mt: 2,
               }}
@@ -195,15 +241,17 @@ const LoginPage = () => {
               }
               sx={{
                 fontWeight: "bold",
-                textTransform: "none",
                 borderRadius: "8px",
-                py: 1.6,
+                py: 0, 
+                height: '7vh', 
+                minHeight: '44px',
+                fontSize: '1rem',
+                textTransform: 'none',
                 ".MuiButton-startIcon": {
                   margin: 1,
                 },
               }}
               onClick={() => {
-                // no backend integration yet
                 alert("Google Login coming soon...");
               }}
             >
@@ -212,7 +260,7 @@ const LoginPage = () => {
               </Typography>
             </Button>
 
-            <Box sx={{ display: "flex", alignItems: "center", mb: 2.5, mt: 3 }}>
+            <Box sx={{ display: "flex", alignItems: "center", mb: 1.5, mt: 1 }}>
               <Divider
                 sx={{
                   flexGrow: 1,
@@ -245,14 +293,20 @@ const LoginPage = () => {
                 fullWidth
                 placeholder="Username / Email / Phone No."
                 variant="outlined"
-                margin="normal"
+                margin="none"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 sx={{
+                  mb: 1,
+                  '& .MuiInputBase-root': {
+                    height: { xs: '7vh', sm: 48 },
+                  },
                   input: {
                     fontSize: "1rem",
                     fontWeight: 500,
+                    padding: '0 14px',
                   },
+                  py: { xs: 0.5, sm: 1 },
                 }}
               />
 
@@ -261,18 +315,31 @@ const LoginPage = () => {
                 placeholder="Password"
                 type="password"
                 variant="outlined"
-                margin="normal"
+                margin="none"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 sx={{
+                  mb: 1,
+                  '& .MuiInputBase-root': {
+                    height: { xs: '7vh', sm: 48 },
+                  },
                   input: {
                     fontSize: "1rem",
                     fontWeight: 500,
+                    padding: '0 14px',
                   },
+                  py: { xs: 0.5, sm: 1 },
                 }}
               />
 
-              <Box textAlign="center" mt={1} mb={2} mr={-53}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  mt: 1,
+                  mb: 2,
+                }}
+              >
                 <Link href="#" passHref>
                   <Typography
                     component="a"
@@ -296,30 +363,30 @@ const LoginPage = () => {
 
               <Button
                 type="submit"
-                variant="contained"
                 fullWidth
+                variant="contained"
                 color="primary"
                 sx={{
-                  py: 1.5,
-                  fontWeight: "bold",
-                  fontSize: "1.1rem",
-                  borderRadius: 2,
+                  height: '7vh',
+                  minHeight: '44px',
                   mt: 1,
+                  fontSize: '1rem',
+                  fontWeight: 'bold',
                 }}
                 disabled={isLoading}
               >
-                {isLoading ? "Signing in..." : "Login"}
+                {isLoading ? 'Signing in...' : 'Login'}
               </Button>
             </form>
 
-            <Typography variant="body2" align="center" mt={4} sx={{ fontSize: "0.9rem" }}>
+            <Typography variant="body2" align="center" mt={0} sx={{ fontSize: "0.9rem" }}>
               By clicking Login, I accept the{" "}
               <Link href="https://tarsil.pk/terms-and-conditions/" target="_blank">
                 Terms of Use
               </Link>.
             </Typography>
 
-            <Typography variant="body2" align="center" mt={2} sx={{ fontSize: "0.95rem" }}>
+            <Typography variant="body2" align="center" mt={-1} mb={2} sx={{ fontSize: "0.95rem" }}>
               New to Tarsil?{" "}
               <Link href="/signup" passHref>
                 <Typography
@@ -331,6 +398,23 @@ const LoginPage = () => {
               </Link>
             </Typography>
           </Container>
+          </Box>
+          <Box
+            sx={{
+              display: { xs: "flex", md: "none" },
+              backgroundImage: "url('/blue-pattern-bg.png')",
+              backgroundSize: "cover",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "center",
+              justifyContent: "center",
+              alignItems: "center",
+              height: 200,
+              flexShrink: 0,
+              width: "100%",
+            }}
+          >
+            <ContactUs />
+          </Box>
         </Box>
       </Box>
     </PageContainer>
