@@ -36,7 +36,7 @@ const CashFlow = () => {
             const response = await apiService.get<ApiResponse>('/stats/getcashandbankbalances', {
                 startDate: start,
                 endDate: end
-            }, true);
+            });
             
             console.log('API Response:', response);
             

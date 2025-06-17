@@ -37,7 +37,7 @@ const OperatingProfitLoss = () => {
             const response = await apiService.get<ApiResponse>('/stats/getincomeexpensemonthwise', {
                 startDate: startDate,
                 endDate: endDate
-            }, true);
+            });
             
             console.log('API Response:', response);
             

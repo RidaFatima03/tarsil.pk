@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Table,
   TableBody,
@@ -49,10 +49,10 @@ export default function ItemsTable() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalItems, setTotalItems] = useState(0);
   const [search, setSearch] = useState('');
-  const [sortCol, setSortCol] = useState('itemId');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [sortCol] = useState('itemId');
+  const [sortDir] = useState<'asc' | 'desc'>('desc');
 
-  const fetchItems = async () => {
+  const fetchItems = useCallback(async () => {
     setLoading(true);
     try {
       const data = await apiService.post<ItemsResponse>('/item/getitemsfordatatable', {
@@ -72,14 +72,14 @@ export default function ItemsTable() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, sortCol, sortDir, search]);
 
   useEffect(() => {
     fetchItems();
-  }, [page, rowsPerPage, sortCol, sortDir]);
+  }, [fetchItems]);
 
   const handleSearch = () => {
-    setPage(0); // Reset to first page when searching
+    setPage(0);
     fetchItems();
   };
 

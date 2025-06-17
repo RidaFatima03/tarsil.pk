@@ -39,7 +39,7 @@ const NewClosedCustomers = () => {
             const response = await apiService.get<ApiResponse>('/stats/getnewandclosedcustomersmonthwise', {
                 startDate: startDate,
                 endDate: endDate
-            }, true);
+            });
             
             console.log('API Response:', response);
             

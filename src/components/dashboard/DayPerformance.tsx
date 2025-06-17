@@ -59,7 +59,7 @@ const DayPerformance = () => {
         try {
             console.log(`Fetching comparative stats for ${date}`);
             
-            const response = await apiService.get<ApiResponse>(`/stats/getusercomparativestats/${date}`, {}, true);
+            const response = await apiService.get<ApiResponse>(`/stats/getusercomparativestats/${date}`, {});
             
             console.log('API Response:', response);
             

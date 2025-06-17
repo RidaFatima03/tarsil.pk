@@ -40,7 +40,7 @@ const MonthlySalesCategory = () => {
             const response = await apiService.get<ApiResponse>('/stats/getsalemonthwise', {
                 sDate: startDate,
                 eDate: endDate
-            }, true);
+            });
             
             console.log('API Response:', response);
             

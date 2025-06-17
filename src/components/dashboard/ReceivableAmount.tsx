@@ -21,7 +21,7 @@ const ReceivableAmount = () => {
         try {
             console.log('Fetching receivable amount');
             
-            const response = await apiService.get<ApiResponse>('/stats/getreceivableamount', {}, true);
+            const response = await apiService.get<ApiResponse>('/stats/getreceivableamount', {});
             
             console.log('API Response:', response);
             

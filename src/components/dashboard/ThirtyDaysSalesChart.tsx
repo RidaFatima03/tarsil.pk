@@ -40,7 +40,7 @@ const ThirtyDaysSalesChart = () => {
             const response = await apiService.get<ApiResponse>('/stats/getsaledaywise', {
                 sDate: sDate,
                 eDate: eDate
-            }, true);
+            });
             
             console.log('API Response:', response);
             
