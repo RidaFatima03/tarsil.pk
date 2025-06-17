@@ -15,6 +15,8 @@ const SidebarProfile = () => {
     name: '',
     businessName: '',
   });
+  const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
+  const [imageLoading, setImageLoading] = useState(true);
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -36,7 +38,29 @@ const SidebarProfile = () => {
       }
     };
 
+    const fetchProfileImage = async () => {
+      try {
+        setImageLoading(true);
+        const imageBlob = await apiService.getBlob('/person/getimage/true');
+        const imageUrl = URL.createObjectURL(imageBlob);
+        setProfileImageUrl(imageUrl);
+      } catch (error) {
+        console.error('Failed to fetch profile image:', error);
+        setProfileImageUrl(null);
+      } finally {
+        setImageLoading(false);
+      }
+    };
+
     fetchProfileData();
+    fetchProfileImage();
+
+    // Cleanup function to revoke object URL when component unmounts
+    return () => {
+      if (profileImageUrl) {
+        URL.revokeObjectURL(profileImageUrl);
+      }
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -54,6 +78,11 @@ const SidebarProfile = () => {
       }
 
       localStorage.removeItem('authToken');
+
+      // Clean up the profile image URL before redirecting
+      if (profileImageUrl) {
+        URL.revokeObjectURL(profileImageUrl);
+      }
 
       window.location.href = '/';
     } catch (error) {
@@ -85,6 +114,7 @@ const SidebarProfile = () => {
       >
         <Avatar
           alt={profileData.name}
+          src={!imageLoading && profileImageUrl ? profileImageUrl : undefined}
           sx={{
             width: 40,
             height: 40,
@@ -92,7 +122,7 @@ const SidebarProfile = () => {
             fontWeight: 600,
           }}
         >
-          {profileData.name?.[0]?.toUpperCase() || 'U'}
+          {(!profileImageUrl || imageLoading) && (profileData.name?.[0]?.toUpperCase() || 'U')}
         </Avatar>
 
         <Box>
