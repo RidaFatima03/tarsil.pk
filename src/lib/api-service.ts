@@ -7,27 +7,10 @@ class ApiService {
         this.baseUrl = baseUrl;
     }
 
-    getToken(): string | null {
-        if (typeof window !== "undefined") {
-            return localStorage.getItem('authToken');
-        }
-        return null;
-    }
-
-    async get<T>(endpoint: string, params?: Record<string, string | number | boolean>, includeAuthToken = true): Promise<T> {
+    async get<T>(endpoint: string, params?: Record<string, string | number | boolean>): Promise<T> {
         try {
-            const headers: Record<string, string> = {};
-
-            if (includeAuthToken) {
-                const token = this.getToken();
-                if (token) {
-                    headers.Authorization = `Bearer ${token}`;
-                }
-            }
-
             const response: AxiosResponse<T> = await axios.get(`${this.baseUrl}${endpoint}`, {
                 params,
-                headers,
                 validateStatus: (status) => status < 500,
             });
             return response.data;
@@ -37,19 +20,9 @@ class ApiService {
         }
     }
 
-    async post<T>(endpoint: string, payload: unknown, includeAuthToken = true): Promise<T> {
+    async post<T>(endpoint: string, payload: unknown): Promise<T> {
         try {
-            const headers: Record<string, string> = {};
-
-            if (includeAuthToken) {
-                const token = this.getToken();
-                if (token) {
-                    headers.Authorization = `Bearer ${token}`;
-                }
-            }
-
             const response: AxiosResponse<T> = await axios.post(`${this.baseUrl}${endpoint}`, payload, {
-                headers,
                 validateStatus: (status) => status < 500,
             });
             return response.data;
@@ -58,7 +31,31 @@ class ApiService {
             throw new Error(`POST request failed: ${error}`);
         }
     }
+
+    async put<T>(endpoint: string, payload: unknown): Promise<T> {
+        try {
+            const response: AxiosResponse<T> = await axios.put(`${this.baseUrl}${endpoint}`, payload, {
+                validateStatus: (status) => status < 500,
+            });
+            return response.data;
+        }
+        catch (error) {
+            throw new Error(`PUT request failed: ${error}`);
+        }
+    }
+
+    async delete<T>(endpoint: string): Promise<T> {
+        try {
+            const response: AxiosResponse<T> = await axios.delete(`${this.baseUrl}${endpoint}`, {
+                validateStatus: (status) => status < 500,
+            });
+            return response.data;
+        }
+        catch (error) {
+            throw new Error(`DELETE request failed: ${error}`);
+        }
+    }
 }
 
-const apiService = new ApiService("https://api.tarsil.pk/api");
+const apiService = new ApiService("/api/proxy");
 export default apiService;

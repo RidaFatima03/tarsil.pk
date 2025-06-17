@@ -1,26 +1,23 @@
-'use client';
-
-import { ThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
-import theme from '../theme/theme';
 import Layout from '@/components/Layout';
+import Providers from '@/components/Providers';
+import { cookies } from 'next/headers';
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const cookieStore = await cookies();
+  const sessionId = cookieStore.get('sessionId')?.value;
 
-  const sessionId = typeof window !== "undefined" ? localStorage.getItem("sessionId") || undefined : undefined;
   return (
     <html lang="en">
       <body>
-        <ThemeProvider theme={theme}>
-          <CssBaseline />
+        <Providers>
           <Layout sessionId={sessionId}>
             {children}
           </Layout>
-        </ThemeProvider>
+        </Providers>
       </body>
     </html>
   );

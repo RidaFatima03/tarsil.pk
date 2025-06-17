@@ -30,9 +30,6 @@ const LoginPage = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Login failed');
 
-      localStorage.setItem("sessionId", data.sessionId);
-      localStorage.setItem("authToken", data.token);
-
       router.push("/dashboard");
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -342,7 +339,6 @@ const LoginPage = () => {
               >
                 <Link href="#" passHref>
                   <Typography
-                    component="a"
                     variant="body2"
                     sx={{
                       color: "#007bff",

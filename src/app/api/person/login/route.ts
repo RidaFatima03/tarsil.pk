@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import apiService from '@/lib/api-service';
 import redis from "@/lib/redis";
 import { v4 as uuidv4 } from "uuid";
-import { AxiosError } from 'axios';
 
 interface UserData {
     personId: number;
@@ -54,44 +52,70 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const loginResponse = await apiService.get<LoginResponse>('/person/login', { username, password }, false);
+        // Build the URL with query parameters
+        const loginUrl = new URL('https://api.tarsil.pk/api/person/login');
+        loginUrl.searchParams.append('username', username);
+        loginUrl.searchParams.append('password', password);
 
-        if (loginResponse.status !== 'Success') {
-        return NextResponse.json(
-            { success: false, message: 'Login failed' },
-            { status: 401 }
-        );
+        // Call external API directly
+        const loginResponse = await fetch(loginUrl.toString(), {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!loginResponse.ok) {
+            return NextResponse.json(
+                { success: false, message: 'Login failed' },
+                { status: 401 }
+            );
         }
 
-        const userData = loginResponse.data;
+        const loginData: LoginResponse = await loginResponse.json();
+
+        if (loginData.status !== 'Success') {
+            return NextResponse.json(
+                { success: false, message: 'Login failed' },
+                { status: 401 }
+            );
+        }
+
+        const userData = loginData.data;
         const sessionId = uuidv4();
 
         await storeUserSessionInRedis(sessionId, userData);
 
-        return NextResponse.json({
+        const response = NextResponse.json({
             success: true,
-            sessionId: sessionId,
-            token: userData.token,
+            message: "Login successful"
         });
+
+        response.cookies.set('sessionId', sessionId, {
+            path: '/',
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: userData.tokenExpiresInSeconds,
+            httpOnly: true
+        });
+
+        response.cookies.set('token', userData.token, {
+            path: '/',
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: userData.tokenExpiresInSeconds,
+            httpOnly: true
+        });
+
+        return response;
+
     } catch (error: unknown) {
         console.error('Login error:', error);
         
-        if (error instanceof AxiosError && error.response) {
-        return NextResponse.json(
-            { success: false, message: error.response.data?.message || 'Login failed' },
-            { status: error.response.status || 401 }
-        );
-        } else if (error instanceof AxiosError && error.request) {
-        return NextResponse.json(
-            { success: false, message: 'No response from authentication server' },
-            { status: 503 }
-        );
-        } else {
         return NextResponse.json(
             { success: false, message: 'An error occurred during login' },
             { status: 500 }
         );
-        }
     }
 }
 
