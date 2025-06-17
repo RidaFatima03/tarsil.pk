@@ -15,7 +15,6 @@ async function handleRequest(
         }
 
         const path = pathSegments.join('/');
-
         const { searchParams } = new URL(request.url);
         const queryString = searchParams.toString();
         const fullUrl = `https://api.tarsil.pk/api/${path}${queryString ? `?${queryString}` : ''}`;
@@ -41,9 +40,22 @@ async function handleRequest(
             );
         }
 
-        const data = await response.json();
-        return NextResponse.json(data);
+        const contentType = response.headers.get("content-type");
 
+        if (contentType?.startsWith("image/") || contentType?.startsWith("octet-stream")) {
+            const arrayBuffer = await response.arrayBuffer();
+            return new NextResponse(arrayBuffer, {
+                status: response.status,
+                headers: {
+                    "Content-Type": contentType,
+                    "Content-Length": response.headers.get("content-length") || "",
+                }
+            });
+        }
+        else {  
+            const data = await response.json();
+            return NextResponse.json(data);
+        }
     } catch (error) {
         console.error('Proxy error:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
