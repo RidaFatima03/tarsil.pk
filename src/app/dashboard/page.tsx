@@ -33,14 +33,16 @@ const Dashboard = () => {
           <CashFlow />
         </Box>
         <Box sx={{ width: "40%", display: "flex", flexDirection: "column", gap: 2 }}>
-          <Box sx={{ 
-            flex: 1, 
-            border: "2px dashed #ccc", 
-            display: "flex", 
-            alignItems: "center", 
-            justifyContent: "center" 
-          }}>
-            <span style={{ color: "#999" }}>Future component space</span>
+          <Box
+            sx={{
+              flex: 1,
+              border: '2px dashed #ccc',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <span style={{ color: '#999' }}>&quot;use client&quot;; Future component space</span>
           </Box>
           <Box sx={{ flex: 1 }}>
             <ReceivableAmount />
