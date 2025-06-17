@@ -7,6 +7,20 @@ class ApiService {
         this.baseUrl = baseUrl;
     }
 
+    async getBlob(endpoint: string, params?: Record<string, string | number | boolean>): Promise<Blob> {
+        try {
+            const response: AxiosResponse<Blob> = await axios.get(`${this.baseUrl}${endpoint}`, {
+                params,
+                responseType: 'blob',
+                validateStatus: (status) => status < 500,
+            });
+            return response.data;
+        }
+        catch (error) {
+            throw new Error(`GET blob request failed: ${error}`);
+        }
+    }
+
     async get<T>(endpoint: string, params?: Record<string, string | number | boolean>): Promise<T> {
         try {
             const response: AxiosResponse<T> = await axios.get(`${this.baseUrl}${endpoint}`, {
