@@ -1,7 +1,7 @@
 import { Redis } from "ioredis";
 
 declare global {
-    var redis: Redis | undefined; /* eslint-disable-line no-var */
+    var redis: Redis | undefined; 
 }
 
 function getRedisClient(): Redis {
@@ -39,3 +39,8 @@ const redis: Redis = process.env.NODE_ENV === "production"
     : getRedisClient();
 
 export default redis;
+
+export async function deleteSession(sessionId: string) {
+    await redis.del(sessionId);
+    await redis.del(`${sessionId}:rights`);
+}

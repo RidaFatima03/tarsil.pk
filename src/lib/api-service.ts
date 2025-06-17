@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 
 class ApiService {
     private baseUrl: string;
@@ -7,17 +7,21 @@ class ApiService {
         this.baseUrl = baseUrl;
     }
 
-    async getBlob(endpoint: string, params?: Record<string, string | number | boolean>): Promise<Blob> {
+    async getBlob(
+        endpoint: string,
+        params?: Record<string, string | number | boolean>,
+        config?: AxiosRequestConfig
+    ): Promise<Blob> {
         try {
-            const response: AxiosResponse<Blob> = await axios.get(`${this.baseUrl}${endpoint}`, {
-                params,
-                responseType: 'blob',
-                validateStatus: (status) => status < 500,
-            });
-            return response.data;
-        }
-        catch (error) {
-            throw new Error(`GET blob request failed: ${error}`);
+        const response: AxiosResponse<Blob> = await axios.get(`${this.baseUrl}${endpoint}`, {
+            params,
+            responseType: 'blob',
+            validateStatus: (status) => status < 500,
+            ...config, 
+        });
+        return response.data;
+        } catch (error) {
+        throw new Error(`GET blob request failed: ${error}`);
         }
     }
 
