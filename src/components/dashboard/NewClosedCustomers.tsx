@@ -176,7 +176,12 @@ const NewClosedCustomers = () => {
                         value={startMonth}
                         onChange={handleStartMonthChange}
                         size="small"
-                        sx={{ minWidth: 120 }}
+                        sx={{
+                            minWidth: 120,
+                            '& label': {
+                            color: 'black',
+                            }
+                        }}
                         InputLabelProps={{
                             shrink: true,
                         }}
@@ -187,7 +192,12 @@ const NewClosedCustomers = () => {
                         value={endMonth}
                         onChange={handleEndMonthChange}
                         size="small"
-                        sx={{ minWidth: 120 }}
+                        sx={{
+                            minWidth: 120,
+                            '& label': {
+                            color: 'black',
+                            }
+                        }}
                         InputLabelProps={{
                             shrink: true,
                         }}

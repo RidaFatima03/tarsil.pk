@@ -90,7 +90,12 @@ const OperatingProfitLoss = () => {
                         value={startMonth}
                         onChange={handleStartMonthChange}
                         size="small"
-                        sx={{ minWidth: 150 }}
+                        sx={{
+                            minWidth: 150,
+                            '& label': {
+                            color: 'black',
+                            }
+                        }}
                         InputLabelProps={{
                             shrink: true,
                         }}
@@ -101,7 +106,12 @@ const OperatingProfitLoss = () => {
                         value={endMonth}
                         onChange={handleEndMonthChange}
                         size="small"
-                        sx={{ minWidth: 150 }}
+                        sx={{
+                            minWidth: 150,
+                            '& label': {
+                            color: 'black',
+                            }
+                        }}
                         InputLabelProps={{
                             shrink: true,
                         }}

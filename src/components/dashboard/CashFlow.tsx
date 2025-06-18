@@ -83,7 +83,12 @@ const CashFlow = () => {
                         value={startDate}
                         onChange={handleStartDateChange}
                         size="small"
-                        sx={{ minWidth: 150 }}
+                        sx={{
+                            minWidth: 150,
+                            '& label': {
+                            color: 'black',
+                            }
+                        }}
                         InputLabelProps={{
                             shrink: true,
                         }}
@@ -94,11 +99,17 @@ const CashFlow = () => {
                         value={endDate}
                         onChange={handleEndDateChange}
                         size="small"
-                        sx={{ minWidth: 150 }}
+                        sx={{
+                            minWidth: 150,
+                            '& label': {
+                            color: 'black',
+                            }
+                        }}
                         InputLabelProps={{
                             shrink: true,
                         }}
                     />
+
                 </Stack>
             }
         >
