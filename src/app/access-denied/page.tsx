@@ -1,12 +1,30 @@
-export default function AccessDenied() {
+"use client";
+
+import React from "react";
+import { useRouter } from "next/navigation";
+import { Button, Typography, Box } from "@mui/material";
+
+
+const AccessDeniedPage = () => {
+  const router = useRouter();
+
   return (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-red-600">Access Denied</h1>
-        <p className="mt-2 text-gray-600">
-          You do not have permission to access this page.
-        </p>
-      </div>
-    </div>
+    <Box
+      display="flex"
+      flexDirection="column"
+      justifyContent="center"
+      alignItems="center"
+      height="100vh"
+      textAlign="center"
+    >
+      <Typography variant="h3" color="error" gutterBottom>
+        Access Denied
+      </Typography>
+      <Typography variant="body1" gutterBottom>
+        You do not have permission to view this page.
+      </Typography>
+    </Box>
   );
-}
+};
+
+export default AccessDeniedPage;
