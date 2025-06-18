@@ -153,7 +153,7 @@ const ItemsTable: React.FC = () => {
         bulkActions={true}
         search={true}
         sorting={true}
-        initialSort={{ field: "itemId", direction: "asc" }}
+        currentSort={{ field: sortField, direction: sortDirection }}
         pagination={true}
         page={page}
         rowsPerPage={rowsPerPage}

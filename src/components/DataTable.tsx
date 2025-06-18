@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Table,
   TableBody,
@@ -42,7 +42,7 @@ interface DataTableProps {
   bulkActions?: boolean;
   search?: boolean;
   sorting?: boolean;
-  initialSort?: SortConfig;
+  currentSort?: SortConfig;
   onSearch?: (searchTerm: string) => void;
   onSort?: (field: string, direction: SortOrder) => void;
   pagination?: boolean;
@@ -54,10 +54,16 @@ interface DataTableProps {
   onBulkDelete?: (selectedIndices: number[]) => void; 
 }
 
-const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRecords, actions = false, bulkActions = false, search = false, sorting = false, initialSort, onSearch, onSort, pagination = false, page = 0, rowsPerPage = 10, onPageChange, onEdit, onDelete, onBulkDelete }) => {
+const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRecords, actions = false, bulkActions = false, search = false, sorting = false, currentSort, onSearch, onSort, pagination = false, page = 0, rowsPerPage = 10, onPageChange, onEdit, onDelete, onBulkDelete }) => {
     const [selected, setSelected] = useState<number[]>([]);
     const [searchTerm, setSearchTerm] = useState<string>("");
-    const [sortConfig, setSortConfig] = useState<SortConfig | null>(initialSort || null);
+    const [sortConfig, setSortConfig] = useState<SortConfig | null>(currentSort|| null);
+
+    useEffect(() => {
+        if (currentSort) {
+            setSortConfig(currentSort);
+        }
+    }, [currentSort?.field, currentSort?.direction]);
 
     const handleSelectAll = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.checked) {
@@ -94,8 +100,8 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRec
         
         let direction: SortOrder = 'asc';
         
-        if (sortConfig && sortConfig.field === field && sortConfig.direction === 'asc') {
-            direction = 'desc';
+        if (sortConfig && sortConfig.field === field) {
+            direction = sortConfig.direction === "asc" ? 'desc' : 'asc';
         }
         
         setSortConfig({ field, direction });
