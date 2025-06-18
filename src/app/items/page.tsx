@@ -5,7 +5,6 @@ import { filterUserRights } from "@/lib/rights";
 import ItemsTable from "@/components/items/ItemsTable";
 
 export default async function Items() {
-
     const cookieStore = await cookies();
     const sessionId = cookieStore.get("sessionId")?.value;
 
@@ -14,7 +13,21 @@ export default async function Items() {
         return <div></div>;
     }
 
-    const itemsRights = await filterUserRights(sessionId, [Rights.ManageItems, Rights.AddItemDetail, Rights.AddNonDisposableItem, Rights.ChangeItemType, Rights.SetItemDiscount, Rights.SetItemGST, Rights.ManageItemOpeningStock, Rights.SetItemMakeModel, Rights.AddBarcodeNoInItem, Rights.AddFinishedGoodItem, Rights.AddRawMaterialItem, Rights.AddServiceItem, Rights.AddRecurringServiceItem]);
+    const itemsRights = await filterUserRights(sessionId, [
+        Rights.ManageItems,
+        Rights.AddItemDetail,
+        Rights.AddNonDisposableItem,
+        Rights.ChangeItemType,
+        Rights.SetItemDiscount,
+        Rights.SetItemGST,
+        Rights.ManageItemOpeningStock,
+        Rights.SetItemMakeModel,
+        Rights.AddBarcodeNoInItem,
+        Rights.AddFinishedGoodItem,
+        Rights.AddRawMaterialItem,
+        Rights.AddServiceItem,
+        Rights.AddRecurringServiceItem,
+    ]);
 
     console.log(itemsRights);
 
@@ -22,5 +35,5 @@ export default async function Items() {
         redirect("/access-denied");
     }
 
-    return <ItemsTable />
+    return <ItemsTable />;
 }

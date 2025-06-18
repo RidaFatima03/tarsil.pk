@@ -11,13 +11,16 @@ export async function getUserRights(sessionId: string): Promise<string[]> {
     }
 }
 
-export async function filterUserRights(sessionId: string, rightsToCheck: Rights[]): Promise<Set<Rights>> {
+export async function filterUserRights(
+    sessionId: string,
+    rightsToCheck: Rights[],
+): Promise<Set<Rights>> {
     try {
         const userRights = await redis.smembers(`${sessionId}:rights`);
         const userRightsSet = new Set(userRights.map(Number));
 
-        const rightIds = rightsToCheck.map(right => Number(right));
-        
+        const rightIds = rightsToCheck.map((right) => Number(right));
+
         const matchedRights = rightIds.filter((id) => userRightsSet.has(id));
 
         return new Set(matchedRights as Rights[]);

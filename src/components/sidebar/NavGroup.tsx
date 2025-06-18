@@ -1,5 +1,5 @@
-import PropTypes from 'prop-types';
-import { ListSubheader, ListSubheaderProps, styled } from '@mui/material';
+import PropTypes from "prop-types";
+import { ListSubheader, ListSubheaderProps, styled } from "@mui/material";
 
 interface NavGroupProps {
     title: string;
@@ -18,9 +18,7 @@ const ListSubheaderStyle = styled(ListSubheader)<ListSubheaderProps>(
 );
 
 const NavGroup = ({ title }: NavGroupProps) => {
-    return (
-        <ListSubheaderStyle disableSticky>{title}</ListSubheaderStyle>
-    );
+    return <ListSubheaderStyle disableSticky>{title}</ListSubheaderStyle>;
 };
 
 NavGroup.propTypes = {

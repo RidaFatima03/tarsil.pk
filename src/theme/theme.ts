@@ -38,7 +38,7 @@ const theme = createTheme({
             light: "#FFCDD2",
             dark: "#D32F2F",
             contrastText: "#ffffff",
-        },    
+        },
         warning: {
             main: "#FFAE1F",
             light: "#FEF5E5",
@@ -133,7 +133,7 @@ const theme = createTheme({
                 "*": {
                     "&::-webkit-scrollbar": {
                         width: "7px",
-                        height: "7px"
+                        height: "7px",
                     },
                     "&::-webkit-scrollbar-thumb": {
                         backgroundColor: "#c0c4cc",

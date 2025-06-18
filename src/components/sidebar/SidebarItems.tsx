@@ -1,4 +1,4 @@
-import React, { useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Box, List, CircularProgress } from "@mui/material";
 import NavItem from "./NavItem";
@@ -6,7 +6,7 @@ import NavGroup from "./NavGroup";
 import { buildMenu } from "@/utils/menu-builder";
 
 interface SidebarItemsProps {
-    toggleMobileSidebar?: ((event?: React.MouseEvent<HTMLElement>) => void);
+    toggleMobileSidebar?: (event?: React.MouseEvent<HTMLElement>) => void;
     sessionId?: string;
 }
 
@@ -20,7 +20,7 @@ interface MenuItem {
 
 const SidebarItems: React.FC<SidebarItemsProps> = ({
     toggleMobileSidebar,
-    sessionId
+    sessionId,
 }) => {
     const pathname = usePathname();
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -57,18 +57,16 @@ const SidebarItems: React.FC<SidebarItemsProps> = ({
 
     if (loading) {
         return (
-            <Box sx={{ px: 3, py: 2, display: "flex", justifyContent: "center"}}>
-                <CircularProgress size={24} color="primary"/>
+            <Box
+                sx={{ px: 3, py: 2, display: "flex", justifyContent: "center" }}
+            >
+                <CircularProgress size={24} color="primary" />
             </Box>
         );
     }
 
     if (menuItems.length === 0) {
-        return (
-            <Box sx={{ px: 3, py: 2}}>
-                No Menu Items Available.
-            </Box>
-        );
+        return <Box sx={{ px: 3, py: 2 }}>No Menu Items Available.</Box>;
     }
 
     return (
@@ -76,9 +74,13 @@ const SidebarItems: React.FC<SidebarItemsProps> = ({
             <List sx={{ pt: 0 }} className="sidebarNav" component="div">
                 {menuItems.map((item) => {
                     if (item.navlabel) {
-                        return <NavGroup title={item.title} key={item.title || `navgroup-${Math.random()}`}/>
-                    }
-                    else {
+                        return (
+                            <NavGroup
+                                title={item.title}
+                                key={item.title || `navgroup-${Math.random()}`}
+                            />
+                        );
+                    } else {
                         return (
                             <NavItem
                                 item={item}

@@ -34,28 +34,31 @@ const ThirtyDaysSalesChart = () => {
         try {
             const sDate = dayjs().subtract(30, "day").format("YYYY-MM-DD");
             const eDate = dayjs().subtract(1, "day").format("YYYY-MM-DD");
-            
+
             console.log(`Fetching sales data from ${sDate} to ${eDate}`);
-            
-            const response = await apiService.get<ApiResponse>('/stats/getsaledaywise', {
-                sDate: sDate,
-                eDate: eDate
-            });
-            
-            console.log('API Response:', response);
-            
-            if (response.status !== 'Success') {
-                throw new Error(response.message || 'Failed to fetch sales data');
+
+            const response = await apiService.get<ApiResponse>(
+                "/stats/getsaledaywise",
+                {
+                    sDate: sDate,
+                    eDate: eDate,
+                },
+            );
+
+            console.log("API Response:", response);
+
+            if (response.status !== "Success") {
+                throw new Error(
+                    response.message || "Failed to fetch sales data",
+                );
             }
-            
-            console.log('Sales data received:', response.data);
+
+            console.log("Sales data received:", response.data);
             setSalesData(response.data || []);
-        }
-        catch (error) {
+        } catch (error) {
             console.error("Error fetching sales data:", error);
             setSalesData([]);
-        }
-        finally {
+        } finally {
             setLoading(false);
         }
     };
@@ -68,7 +71,7 @@ const ThirtyDaysSalesChart = () => {
     const noncredit = "#81c784";
     const total = "#49beff";
 
-    const xAxisCategories = salesData.map(sale => sale.date);
+    const xAxisCategories = salesData.map((sale) => sale.date);
 
     const optionsColumnChart: ApexCharts.ApexOptions = {
         chart: {
@@ -82,7 +85,7 @@ const ThirtyDaysSalesChart = () => {
         colors: [credit, noncredit, total],
         stroke: {
             curve: "smooth",
-            width: 4
+            width: 4,
         },
         xaxis: {
             categories: xAxisCategories,
@@ -93,42 +96,44 @@ const ThirtyDaysSalesChart = () => {
         },
         yaxis: {
             labels: {
-                formatter: (val: number) => val.toLocaleString("en-us", {maximumFractionDigits: 2})
-            }
+                formatter: (val: number) =>
+                    val.toLocaleString("en-us", { maximumFractionDigits: 2 }),
+            },
         },
         legend: {
             show: true,
         },
         markers: {
-            size: 2
+            size: 2,
         },
         dataLabels: {
             background: {
-                borderRadius: 4
-            }
+                borderRadius: 4,
+            },
         },
         tooltip: {
             shared: true,
             intersect: false,
             y: {
-                formatter: (val: number) => val.toLocaleString("en-us", {maximumFractionDigits: 2})
-            }
-        }
+                formatter: (val: number) =>
+                    val.toLocaleString("en-us", { maximumFractionDigits: 2 }),
+            },
+        },
     };
 
     const seriesColumnChart: ApexAxisChartSeries = [
         {
             name: "Credit Sales",
-            data: salesData.map(sale => sale.creditSale)
+            data: salesData.map((sale) => sale.creditSale),
         },
         {
             name: "Non-Credit Sales",
-            data: salesData.map(sale => sale.cashSale)
+            data: salesData.map((sale) => sale.cashSale),
         },
         {
             name: "Total Sales",
-            data: salesData.map(sale => sale.totalSale)
-        }
+            data: salesData.map((sale) => sale.totalSale),
+        },
     ];
 
     return (
@@ -145,7 +150,15 @@ const ThirtyDaysSalesChart = () => {
                     <CircularProgress />
                 </Box>
             ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1, height: '100%', width:"100%" }}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        flexGrow: 1,
+                        height: "100%",
+                        width: "100%",
+                    }}
+                >
                     <Chart
                         options={optionsColumnChart}
                         series={seriesColumnChart}

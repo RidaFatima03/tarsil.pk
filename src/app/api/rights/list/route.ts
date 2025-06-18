@@ -8,8 +8,8 @@ export async function GET(request: NextRequest) {
 
         if (!sessionId) {
             return NextResponse.json(
-                { success: false, message: 'Session ID is required' },
-                { status: 400 }
+                { success: false, message: "Session ID is required" },
+                { status: 400 },
             );
         }
 
@@ -17,13 +17,13 @@ export async function GET(request: NextRequest) {
 
         return NextResponse.json({
             success: true,
-            rights: userRights.map(Number)
+            rights: userRights.map(Number),
         });
     } catch (error) {
         console.error("Error fetching user rights:", error);
         return NextResponse.json(
             { success: false, message: "An error occurred" },
-            { status: 500 }
+            { status: 500 },
         );
     }
 }

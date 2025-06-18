@@ -26,36 +26,45 @@ interface ApiResponse {
 const MonthlySalesCategory = () => {
     const [salesData, setSalesData] = useState<SalesData[]>([]);
     const [loading, setLoading] = useState(true);
-    const [startMonth, setStartMonth] = useState<string>(dayjs().subtract(6, "month").format("YYYY-MM"));
+    const [startMonth, setStartMonth] = useState<string>(
+        dayjs().subtract(6, "month").format("YYYY-MM"),
+    );
     const [endMonth, setEndMonth] = useState<string>(dayjs().format("YYYY-MM"));
 
     const fetchSalesData = async (start: string, end: string) => {
         setLoading(true);
         try {
-            const startDate = dayjs(start).startOf('month').format("YYYY-MM-DD");
-            const endDate = dayjs(end).endOf('month').format("YYYY-MM-DD");
-            
-            console.log(`Fetching monthly sales data from ${startDate} to ${endDate}`);
-            
-            const response = await apiService.get<ApiResponse>('/stats/getsalemonthwise', {
-                sDate: startDate,
-                eDate: endDate
-            });
-            
-            console.log('API Response:', response);
-            
-            if (response.status !== 'Success') {
-                throw new Error(response.message || 'Failed to fetch sales data');
+            const startDate = dayjs(start)
+                .startOf("month")
+                .format("YYYY-MM-DD");
+            const endDate = dayjs(end).endOf("month").format("YYYY-MM-DD");
+
+            console.log(
+                `Fetching monthly sales data from ${startDate} to ${endDate}`,
+            );
+
+            const response = await apiService.get<ApiResponse>(
+                "/stats/getsalemonthwise",
+                {
+                    sDate: startDate,
+                    eDate: endDate,
+                },
+            );
+
+            console.log("API Response:", response);
+
+            if (response.status !== "Success") {
+                throw new Error(
+                    response.message || "Failed to fetch sales data",
+                );
             }
-            
-            console.log('Sales data received:', response.data);
+
+            console.log("Sales data received:", response.data);
             setSalesData(response.data || []);
-        }
-        catch (error) {
+        } catch (error) {
             console.error("Error fetching sales data:", error);
             setSalesData([]);
-        }
-        finally {
+        } finally {
             setLoading(false);
         }
     };
@@ -64,26 +73,33 @@ const MonthlySalesCategory = () => {
         fetchSalesData(startMonth, endMonth);
     }, [startMonth, endMonth]);
 
-    const handleStartMonthChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleStartMonthChange = (
+        event: React.ChangeEvent<HTMLInputElement>,
+    ) => {
         setStartMonth(event.target.value);
     };
 
-    const handleEndMonthChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleEndMonthChange = (
+        event: React.ChangeEvent<HTMLInputElement>,
+    ) => {
         setEndMonth(event.target.value);
     };
 
     const processChartData = () => {
-        if (!salesData || salesData.length === 0) return { categories: [], series: [] };
+        if (!salesData || salesData.length === 0)
+            return { categories: [], series: [] };
 
-        const months = [...new Set(salesData.map(item => item.monthYear))];
-        const categories = [...new Set(salesData.map(item => item.category))];
+        const months = [...new Set(salesData.map((item) => item.monthYear))];
+        const categories = [...new Set(salesData.map((item) => item.category))];
 
-        const series = categories.map(category => ({
+        const series = categories.map((category) => ({
             name: category,
-            data: months.map(month => {
-                const item = salesData.find(d => d.monthYear === month && d.category === category);
+            data: months.map((month) => {
+                const item = salesData.find(
+                    (d) => d.monthYear === month && d.category === category,
+                );
                 return item ? parseFloat(item.sale) : 0;
-            })
+            }),
         }));
 
         return { categories: months, series };
@@ -93,58 +109,63 @@ const MonthlySalesCategory = () => {
 
     const chartOptions: ApexCharts.ApexOptions = {
         chart: {
-            type: 'bar',
-            height: '100%',
+            type: "bar",
+            height: "100%",
             toolbar: {
-                show: false
-            }
+                show: false,
+            },
         },
         plotOptions: {
             bar: {
                 horizontal: false,
-                columnWidth: '70%',
-            }
+                columnWidth: "70%",
+            },
         },
         dataLabels: {
-            enabled: false
+            enabled: false,
         },
         stroke: {
             show: true,
             width: 2,
-            colors: ['transparent']
+            colors: ["transparent"],
         },
         xaxis: {
             categories: chartData.categories,
             labels: {
                 style: {
-                    fontSize: '12px'
-                }
-            }
+                    fontSize: "12px",
+                },
+            },
         },
         yaxis: {
             title: {
-                text: 'Sales Amount'
+                text: "Sales Amount",
             },
             labels: {
-                formatter: (val: number) => val.toLocaleString("en-us", { maximumFractionDigits: 0 })
-            }
+                formatter: (val: number) =>
+                    val.toLocaleString("en-us", { maximumFractionDigits: 0 }),
+            },
         },
         fill: {
-            opacity: 1
+            opacity: 1,
         },
         tooltip: {
             y: {
-                formatter: (val: number) => val.toLocaleString("en-us", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-            }
+                formatter: (val: number) =>
+                    val.toLocaleString("en-us", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                    }),
+            },
         },
         legend: {
-            position: 'top',
-            horizontalAlign: 'center'
-        }
+            position: "top",
+            horizontalAlign: "center",
+        },
     };
 
     return (
-        <DashboardCard 
+        <DashboardCard
             title="Monthly Sales by Category"
             action={
                 <Stack direction="row" spacing={1}>
@@ -156,9 +177,9 @@ const MonthlySalesCategory = () => {
                         size="small"
                         sx={{
                             minWidth: 120,
-                            '& label': {
-                            color: 'black',
-                            }
+                            "& label": {
+                                color: "black",
+                            },
                         }}
                         InputLabelProps={{
                             shrink: true,
@@ -172,9 +193,9 @@ const MonthlySalesCategory = () => {
                         size="small"
                         sx={{
                             minWidth: 120,
-                            '& label': {
-                            color: 'black',
-                            }
+                            "& label": {
+                                color: "black",
+                            },
                         }}
                         InputLabelProps={{
                             shrink: true,
@@ -195,7 +216,15 @@ const MonthlySalesCategory = () => {
                     <CircularProgress />
                 </Box>
             ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1, height: '100%', width: "100%" }}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        flexGrow: 1,
+                        height: "100%",
+                        width: "100%",
+                    }}
+                >
                     {chartData.series.length > 0 ? (
                         <Chart
                             options={chartOptions}

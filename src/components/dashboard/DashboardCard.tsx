@@ -11,26 +11,26 @@ type Props = {
     headsubtitle?: string | React.ReactNode;
     children?: React.ReactNode;
     middlecontent?: string | React.ReactNode;
-}
+};
 
-const DashboardCard = ({ 
-    title, 
-    subtitle, 
-    children, 
-    action, 
-    footer, 
-    cardheading, 
-    headtitle, 
-    headsubtitle, 
-    middlecontent 
+const DashboardCard = ({
+    title,
+    subtitle,
+    children,
+    action,
+    footer,
+    cardheading,
+    headtitle,
+    headsubtitle,
+    middlecontent,
 }: Props) => {
     return (
         <Card
             sx={{
                 display: "flex",
                 flexDirection: "column",
-                height: '100%',
-                width: '100%',
+                height: "100%",
+                width: "100%",
                 maxHeight: "100%",
                 maxWidth: "100%",
             }}
@@ -43,7 +43,16 @@ const DashboardCard = ({
                     <Typography variant="subtitle2">{headsubtitle}</Typography>
                 </CardContent>
             ) : (
-                <CardContent sx={{ p: 2, mb: 1, flexGrow: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+                <CardContent
+                    sx={{
+                        p: 2,
+                        mb: 1,
+                        flexGrow: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        overflow: "hidden",
+                    }}
+                >
                     {title ? (
                         <Stack
                             direction="row"
@@ -54,24 +63,30 @@ const DashboardCard = ({
                         >
                             <Box sx={{ flexGrow: 1 }}>
                                 <Typography variant="h5">{title}</Typography>
-                                {subtitle && <Typography variant="subtitle2">{subtitle}</Typography>}
+                                {subtitle && (
+                                    <Typography variant="subtitle2">
+                                        {subtitle}
+                                    </Typography>
+                                )}
                             </Box>
-                            <Box>
-                                {action}
-                            </Box>
+                            <Box>{action}</Box>
                         </Stack>
                     ) : null}
-                    <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column", overflowY: "auto", overflowX: "auto" }}>
+                    <Box
+                        sx={{
+                            flexGrow: 1,
+                            display: "flex",
+                            flexDirection: "column",
+                            overflowY: "auto",
+                            overflowX: "auto",
+                        }}
+                    >
                         {children}
                     </Box>
                 </CardContent>
             )}
             {middlecontent}
-            {footer && (
-                <Box sx={{ mt: "auto" }}>
-                    {footer}
-                </Box>
-            )}
+            {footer && <Box sx={{ mt: "auto" }}>{footer}</Box>}
         </Card>
     );
 };

@@ -163,5 +163,5 @@ export enum Rights {
     PrintPurchaseOrder = 162,
     AttachExpenseWithPurchaseOrder = 163,
     AddPurchaseOrderDocument = 164,
-    PrintPurchaseReturn = 165
+    PrintPurchaseReturn = 165,
 }

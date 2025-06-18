@@ -19,24 +19,27 @@ const ReceivableAmount = () => {
     const fetchReceivableAmount = async () => {
         setLoading(true);
         try {
-            console.log('Fetching receivable amount');
-            
-            const response = await apiService.get<ApiResponse>('/stats/getreceivableamount', {});
-            
-            console.log('API Response:', response);
-            
-            if (response.status !== 'Success') {
-                throw new Error(response.message || 'Failed to fetch receivable amount');
+            console.log("Fetching receivable amount");
+
+            const response = await apiService.get<ApiResponse>(
+                "/stats/getreceivableamount",
+                {},
+            );
+
+            console.log("API Response:", response);
+
+            if (response.status !== "Success") {
+                throw new Error(
+                    response.message || "Failed to fetch receivable amount",
+                );
             }
-            
-            console.log('Receivable amount received:', response.data);
+
+            console.log("Receivable amount received:", response.data);
             setReceivableAmount(response.data || 0);
-        }
-        catch (error) {
+        } catch (error) {
             console.error("Error fetching receivable amount:", error);
             setReceivableAmount(0);
-        }
-        finally {
+        } finally {
             setLoading(false);
         }
     };
@@ -46,7 +49,10 @@ const ReceivableAmount = () => {
     }, []);
 
     const formatAmount = (value: number) => {
-        return value.toLocaleString("en-us", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return value.toLocaleString("en-us", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        });
     };
 
     return (
@@ -77,7 +83,7 @@ const ReceivableAmount = () => {
                         sx={{
                             fontWeight: "bold",
                             color: "primary.main",
-                            fontSize: { xs: "2rem", sm: "2.5rem", md: "3rem" }
+                            fontSize: { xs: "2rem", sm: "2.5rem", md: "3rem" },
                         }}
                     >
                         {formatAmount(receivableAmount)}/-

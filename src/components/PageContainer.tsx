@@ -1,25 +1,25 @@
 "use client";
 
-import { Helmet, HelmetProvider } from 'react-helmet-async';
-import { JSX, useEffect } from 'react';
+import { Helmet, HelmetProvider } from "react-helmet-async";
+import { JSX, useEffect } from "react";
 
 type Props = {
-    description?: string,
+    description?: string;
     children: JSX.Element | JSX.Element[];
-    title?: string
-}
+    title?: string;
+};
 
-const PageContainer = ({ title, description, children}: Props) => {
-
+const PageContainer = ({ title, description, children }: Props) => {
     useEffect(() => {
         document.title = title || "Tarsil Cloud App";
 
         if (description) {
-            const metaDescription = document.querySelector("meta[name='description']");
+            const metaDescription = document.querySelector(
+                "meta[name='description']",
+            );
             if (metaDescription) {
                 metaDescription.setAttribute("content", description);
-            }
-            else {
+            } else {
                 const meta = document.createElement("meta");
                 meta.name = "description";
                 meta.content = description;
