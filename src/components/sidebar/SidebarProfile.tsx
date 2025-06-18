@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Avatar, CircularProgress } from '@mui/material';
+import { Box, Button, Avatar } from '@mui/material';
 import apiService from '@/lib/api-service';
 
 interface UserResponse {
@@ -16,6 +16,14 @@ const SidebarProfile = () => {
     businessName: '',
   });
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!profileImageUrl) return;
+
+    return () => {
+      URL.revokeObjectURL(profileImageUrl);
+    };
+  }, [profileImageUrl]);
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -50,13 +58,6 @@ const SidebarProfile = () => {
 
     fetchProfileData();
     fetchProfileImage();
-
-    // Cleanup function to revoke object URL when component unmounts
-    return () => {
-      if (profileImageUrl) {
-        URL.revokeObjectURL(profileImageUrl);
-      }
-    };
   }, []);
 
   const handleLogout = async () => {

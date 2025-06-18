@@ -28,6 +28,15 @@ const Header = ({ onMenuClick }: HeaderProps) => {
   const [imageLoading, setImageLoading] = useState(true);
 
   useEffect(() => {
+    if (!profileImageUrl) return;
+
+    return () => {
+      URL.revokeObjectURL(profileImageUrl);
+    };
+  }, [profileImageUrl]);
+
+
+  useEffect(() => {
     const fetchProfile = async () => {
       try {
         const userRes = await apiService.get<MaybeWrapped<UserResponse>>('/person/get');
@@ -58,13 +67,8 @@ const Header = ({ onMenuClick }: HeaderProps) => {
 
     fetchProfile();
     fetchImage();
-
-    return () => {
-      if (profileImageUrl) {
-        URL.revokeObjectURL(profileImageUrl);
-      }
-    };
   }, []);
+
 
   return (
     <Box

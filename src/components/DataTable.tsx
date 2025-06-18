@@ -35,12 +35,14 @@ interface SortConfig {
 }
 
 interface DataTableProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: any[];
   columns?: Column[];
   totalRecords?: number
   actions?: boolean;
   bulkActions?: boolean;
   search?: boolean;
+  renderToolbarLeft?: () => React.ReactNode;
   sorting?: boolean;
   currentSort?: SortConfig;
   onSearch?: (searchTerm: string) => void;
@@ -49,12 +51,14 @@ interface DataTableProps {
   page?: number;
   rowsPerPage?: number;
   onPageChange?: (page: number, rowsPerPage: number) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onEdit?: (row: any, index: number) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onDelete?: (row: any, index: number) => void; 
   onBulkDelete?: (selectedIndices: number[]) => void; 
 }
 
-const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRecords, actions = false, bulkActions = false, search = false, sorting = false, currentSort, onSearch, onSort, pagination = false, page = 0, rowsPerPage = 10, onPageChange, onEdit, onDelete, onBulkDelete }) => {
+const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRecords, actions = false, bulkActions = false, search = false, renderToolbarLeft, sorting = false, currentSort, onSearch, onSort, pagination = false, page = 0, rowsPerPage = 10, onPageChange, onEdit, onDelete, onBulkDelete }) => {
     const [selected, setSelected] = useState<number[]>([]);
     const [searchTerm, setSearchTerm] = useState<string>("");
     const [sortConfig, setSortConfig] = useState<SortConfig | null>(currentSort|| null);
@@ -63,7 +67,7 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRec
         if (currentSort) {
             setSortConfig(currentSort);
         }
-    }, [currentSort?.field, currentSort?.direction]);
+    }, [currentSort]);
 
     const handleSelectAll = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.checked) {
@@ -171,7 +175,7 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRec
                     </Button>
                 </>
                 ) : (
-                <div style={{ height: '48px', width: '100%', display: "flex", alignItems: "center" }}>
+                <div style={{ height: '48px', width: '100%', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     {search && (
                         <TextField
                             size="small"
@@ -200,7 +204,8 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRec
                                 ),
                             }}
                         />
-                        )}
+                    )}
+                    <div>{renderToolbarLeft?.()}</div>
                 </div>
                 )}
             </Toolbar>
@@ -225,14 +230,19 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRec
                                 active={sortConfig?.field === column.field}
                                 direction={sortConfig?.field === column.field ? sortConfig.direction : 'asc'}
                                 onClick={() => handleSort(column.field)}
-                                sx={{ 
-                                    fontWeight: 'inherit',
-                                    '& .MuiTableSortLabel-icon': {
-                                        opacity: sortConfig?.field === column.field ? 1 : 0.5,
+                                sx={{
+                                    '&:hover': {
+                                        color: 'primary.main',
+                                        '& .MuiTableSortLabel-icon': {
+                                            color: 'primary.main',
+                                        },
                                     },
-                                    '& .MuiTableSortLabel-icon path': {
-                                        fill: sortConfig?.field === column.field ? 'primary.main !important' : 'rgba(0, 0, 0, 0.54) !important'
-                                    }
+                                    '&.Mui-active': {
+                                        color: 'primary.main',
+                                        '& .MuiTableSortLabel-icon': {
+                                            color: 'primary.main',
+                                        },
+                                    },
                                 }}
                             >
                                 {column.headerName || column.field}

@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import DataTable from '../DataTable'; // Adjust path as needed
-import apiService from '@/lib/api-service'; // Adjust path as needed
+import React, { useState, useEffect, useCallback } from 'react';
+import DataTable from '../DataTable';
+import apiService from '@/lib/api-service';
+import { Button } from '@mui/material';
 
-// Define the Item interface based on your API response
 interface Item {
   itemId: number;
   itemName: string;
@@ -41,7 +41,6 @@ const ItemsTable: React.FC = () => {
   const [sortField, setSortField] = useState("itemId");
   const [sortDirection, setSortDirection] = useState<SortOrder>("asc");
 
-  // Define columns
   const columns = [
     { field: "itemId", headerName: "ID" },
     { field: 'itemName', headerName: 'Name' },
@@ -50,8 +49,7 @@ const ItemsTable: React.FC = () => {
     { field: 'purchasePrice', headerName: 'Purchase Price', sortable: false },
   ];
 
-  // Fetch items from API
-  const fetchItems = async () => {
+  const fetchItems = useCallback(async () => {
     try {
       setLoading(true);
       
@@ -74,47 +72,36 @@ const ItemsTable: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, sortField, sortDirection, searchTerm]);
 
-  // Load data on mount and when parameters change
   useEffect(() => {
     fetchItems();
-  }, [page, rowsPerPage, searchTerm, sortField, sortDirection]);
+  }, [fetchItems]);
 
-  // Handle search
   const handleSearch = (search: string) => {
     setSearchTerm(search);
-    setPage(0); // Reset to first page when searching
+    setPage(0);
   };
 
-  // Handle sorting
   const handleSort = (field: string, direction: SortOrder) => {
     setSortField(field);
     setSortDirection(direction);
-    setPage(0); // Reset to first page when sorting
+    setPage(0);
   };
 
-  // Handle pagination
   const handlePageChange = (newPage: number, newRowsPerPage: number) => {
     setPage(newPage);
     setRowsPerPage(newRowsPerPage);
   };
 
-  // Handle edit
-  const handleEdit = (item: Item, index: number) => {
+  const handleEdit = (item: Item) => {
     console.log('Edit item:', item);
-    // Navigate to edit page or open modal
   };
 
-  // Handle delete
-  const handleDelete = async (item: Item, index: number) => {
+  const handleDelete = async (item: Item) => {
     if (window.confirm(`Are you sure you want to delete "${item.itemName}"?`)) {
-      try {
-        // Replace with your actual delete endpoint
-        // await apiService.delete(`/item/${item.itemId}`);
+      try {;
         console.log('Delete item:', item.itemId);
-        
-        // Refresh the data
         fetchItems();
       } catch (error) {
         console.error('Error deleting item:', error);
@@ -122,16 +109,12 @@ const ItemsTable: React.FC = () => {
     }
   };
 
-  // Handle bulk delete
   const handleBulkDelete = async (selectedIndices: number[]) => {
     const selectedItems = selectedIndices.map(index => items[index]);
     
     if (window.confirm(`Are you sure you want to delete ${selectedItems.length} items?`)) {
       try {
-        // Replace with your actual bulk delete logic
         console.log('Bulk delete items:', selectedItems.map(item => item.itemId));
-        
-        // Refresh the data
         fetchItems();
       } catch (error) {
         console.error('Error bulk deleting items:', error);
@@ -152,6 +135,7 @@ const ItemsTable: React.FC = () => {
         actions={true}
         bulkActions={true}
         search={true}
+        renderToolbarLeft={() => (<Button variant='contained' color='primary' onClick={() => console.log("Add clicked")}>Add Item</Button>)}
         sorting={true}
         currentSort={{ field: sortField, direction: sortDirection }}
         pagination={true}

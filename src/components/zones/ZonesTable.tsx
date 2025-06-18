@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import DataTable from "@/components/DataTable";
 import apiService from "@/lib/api-service";
 
@@ -36,7 +36,7 @@ const ZonesTable = () => {
     { field: "zoneName", headerName: "Name", sortable: true }
   ];
 
-  const fetchZones = async () => {
+  const fetchZones = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -62,11 +62,11 @@ const ZonesTable = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, sortField, sortDirection, searchTerm]);
 
   useEffect(() => {
     fetchZones();
-  }, [page, rowsPerPage, searchTerm, sortField, sortDirection]);
+  }, [fetchZones]);
 
   const handleSearch = (search: string) => {
     setSearchTerm(search);
@@ -84,11 +84,11 @@ const ZonesTable = () => {
     setRowsPerPage(newRowsPerPage);
   };
 
-  const handleEdit = (row: Zone, index: number) => {
+  const handleEdit = (row: Zone) => {
     console.log("Edit zone:", row);
   };
 
-  const handleDelete = (row: Zone, index: number) => {
+  const handleDelete = (row: Zone) => {
     console.log("Delete zone:", row);
   };
 

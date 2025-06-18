@@ -1,13 +1,10 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
-import { Button, Typography, Box } from "@mui/material";
+import { Typography, Box } from "@mui/material";
 
 
 const AccessDeniedPage = () => {
-  const router = useRouter();
-
   return (
     <Box
       display="flex"
