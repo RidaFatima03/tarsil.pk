@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { Box } from '@mui/material';
 import TarsilSidebar from './sidebar/TarsilSidebar';
-import Header from './dashboard/Header';
+import Header from './Header';
 
 interface LayoutProps {
   children: React.ReactNode;

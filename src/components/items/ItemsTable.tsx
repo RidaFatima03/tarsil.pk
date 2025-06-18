@@ -1,23 +1,10 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  TablePagination,
-  TextField,
-  Button,
-  Box,
-  Typography,
-  Chip
-} from '@mui/material';
-import apiService from '@/lib/api-service';
+import React, { useState, useEffect } from 'react';
+import DataTable from '../DataTable'; // Adjust path as needed
+import apiService from '@/lib/api-service'; // Adjust path as needed
 
+// Define the Item interface based on your API response
 interface Item {
   itemId: number;
   itemName: string;
@@ -32,7 +19,7 @@ interface Item {
   isDefault: boolean;
 }
 
-interface ItemsResponse {
+interface ApiResponse {
   status: string;
   statusCode: number;
   data: {
@@ -42,162 +29,143 @@ interface ItemsResponse {
   };
 }
 
-export default function ItemsTable() {
+type SortOrder = "asc" | "desc";
+
+const ItemsTable: React.FC = () => {
   const [items, setItems] = useState<Item[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [totalItems, setTotalItems] = useState(0);
-  const [search, setSearch] = useState('');
-  const [sortCol] = useState('itemId');
-  const [sortDir] = useState<'asc' | 'desc'>('desc');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState("itemId");
+  const [sortDirection, setSortDirection] = useState<SortOrder>("asc");
 
-  const fetchItems = useCallback(async () => {
-    setLoading(true);
+  // Define columns
+  const columns = [
+    { field: "itemId", headerName: "ID" },
+    { field: 'itemName', headerName: 'Name' },
+    { field: 'itemTypeName', headerName: 'Type' },
+    { field: 'price', headerName: 'Sale Price', sortable: false },
+    { field: 'purchasePrice', headerName: 'Purchase Price', sortable: false },
+  ];
+
+  // Fetch items from API
+  const fetchItems = async () => {
     try {
-      const data = await apiService.post<ItemsResponse>('/item/getitemsfordatatable', {
+      setLoading(true);
+      
+      const payload = {
         DisplayStart: page * rowsPerPage,
         DisplayLength: rowsPerPage,
-        SortCol: sortCol,
-        SortDir: sortDir,
-        Search: search,
-      });
+        SortCol: sortField,
+        SortDir: sortDirection,
+        Search: searchTerm
+      };
 
-      if (data.status === 'Success') {
-        setItems(data.data.aaData);
-        setTotalItems(data.data.iTotalDisplayRecords);
+      const response = await apiService.post<ApiResponse>('/item/getitemsfordatatable', payload);
+      
+      if (response.status === "Success") {
+        setItems(response.data.aaData);
+        setTotalRecords(response.data.iTotalRecords);
       }
     } catch (error) {
       console.error('Error fetching items:', error);
     } finally {
       setLoading(false);
     }
-  }, [page, rowsPerPage, sortCol, sortDir, search]);
+  };
 
+  // Load data on mount and when parameters change
   useEffect(() => {
     fetchItems();
-  }, [fetchItems]);
+  }, [page, rowsPerPage, searchTerm, sortField, sortDirection]);
 
-  const handleSearch = () => {
-    setPage(0);
-    fetchItems();
+  // Handle search
+  const handleSearch = (search: string) => {
+    setSearchTerm(search);
+    setPage(0); // Reset to first page when searching
   };
 
-  const handleClearSearch = () => {
-    setSearch('');
-    setPage(0);
-    fetchItems();
+  // Handle sorting
+  const handleSort = (field: string, direction: SortOrder) => {
+    setSortField(field);
+    setSortDirection(direction);
+    setPage(0); // Reset to first page when sorting
   };
 
-  const handleChangePage = (event: unknown, newPage: number) => {
+  // Handle pagination
+  const handlePageChange = (newPage: number, newRowsPerPage: number) => {
     setPage(newPage);
+    setRowsPerPage(newRowsPerPage);
   };
 
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
+  // Handle edit
+  const handleEdit = (item: Item, index: number) => {
+    console.log('Edit item:', item);
+    // Navigate to edit page or open modal
   };
+
+  // Handle delete
+  const handleDelete = async (item: Item, index: number) => {
+    if (window.confirm(`Are you sure you want to delete "${item.itemName}"?`)) {
+      try {
+        // Replace with your actual delete endpoint
+        // await apiService.delete(`/item/${item.itemId}`);
+        console.log('Delete item:', item.itemId);
+        
+        // Refresh the data
+        fetchItems();
+      } catch (error) {
+        console.error('Error deleting item:', error);
+      }
+    }
+  };
+
+  // Handle bulk delete
+  const handleBulkDelete = async (selectedIndices: number[]) => {
+    const selectedItems = selectedIndices.map(index => items[index]);
+    
+    if (window.confirm(`Are you sure you want to delete ${selectedItems.length} items?`)) {
+      try {
+        // Replace with your actual bulk delete logic
+        console.log('Bulk delete items:', selectedItems.map(item => item.itemId));
+        
+        // Refresh the data
+        fetchItems();
+      } catch (error) {
+        console.error('Error bulk deleting items:', error);
+      }
+    }
+  };
+
+  if (loading) {
+    return <div>Loading items...</div>;
+  }
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Typography variant="h4" gutterBottom>
-        Items Management
-      </Typography>
-
-      {/* Search Bar */}
-      <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center' }}>
-        <TextField
-          label="Search items..."
-          variant="outlined"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-          sx={{ flexGrow: 1 }}
-        />
-        <Button variant="contained" onClick={handleSearch}>
-          Search
-        </Button>
-        <Button variant="outlined" onClick={handleClearSearch}>
-          Clear
-        </Button>
-      </Box>
-
-      {/* Items Table */}
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Item ID</TableCell>
-              <TableCell>Item Name</TableCell>
-              <TableCell align="right">Sale Price</TableCell>
-              <TableCell align="right">Purchase Price</TableCell>
-              <TableCell>Type</TableCell>
-              <TableCell align="center">Non-Disposable</TableCell>
-              <TableCell align="center">Default</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell colSpan={8} align="center">
-                  Loading...
-                </TableCell>
-              </TableRow>
-            ) : items.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={8} align="center">
-                  No items found
-                </TableCell>
-              </TableRow>
-            ) : (
-              items.map((item) => (
-                <TableRow key={item.itemId}>
-                  <TableCell>{item.itemId}</TableCell>
-                  <TableCell>{item.itemName}</TableCell>
-                  <TableCell align="right">
-                    {item.price?.toFixed(2) || 'N/A'}
-                  </TableCell>
-                  <TableCell align="right">
-                    {item.purchasePrice?.toFixed(2) || 'N/A'}
-                  </TableCell>
-                  <TableCell>{item.itemTypeName}</TableCell>
-                  <TableCell align="center">
-                    {item.nonDisposable ? (
-                      <Chip label="Yes" color="primary" size="small" />
-                    ) : (
-                      <Chip label="No" variant="outlined" size="small" />
-                    )}
-                  </TableCell>
-                  <TableCell align="center">
-                    {item.isDefault ? (
-                      <Chip label="Default" color="success" size="small" />
-                    ) : (
-                      '-'
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Button size="small" variant="outlined">
-                      Edit
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      {/* Pagination */}
-      <TablePagination
-        rowsPerPageOptions={[5, 10, 25, 50]}
-        component="div"
-        count={totalItems}
-        rowsPerPage={rowsPerPage}
+    <div>
+      <DataTable
+        data={items}
+        columns={columns}
+        totalRecords={totalRecords}
+        actions={true}
+        bulkActions={true}
+        search={true}
+        sorting={true}
+        initialSort={{ field: "itemId", direction: "asc" }}
+        pagination={true}
         page={page}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
+        rowsPerPage={rowsPerPage}
+        onSearch={handleSearch}
+        onSort={handleSort}
+        onPageChange={handlePageChange}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onBulkDelete={handleBulkDelete}
       />
-    </Box>
+    </div>
   );
-}
+};
+
+export default ItemsTable;

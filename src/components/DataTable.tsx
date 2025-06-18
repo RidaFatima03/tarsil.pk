@@ -16,34 +16,48 @@ import {
   Button,
   TextField,
   InputAdornment,
-  TablePagination
+  TablePagination,
+  TableSortLabel
 } from '@mui/material';
 import { IconEdit, IconTrash, IconSearch } from '@tabler/icons-react';
 
 interface Column {
   field: string;
   headerName?: string;
+  sortable?: boolean;
+}
+
+type SortOrder = "asc" | "desc";
+
+interface SortConfig {
+    field: string;
+    direction: SortOrder;
 }
 
 interface DataTableProps {
   data?: any[];
   columns?: Column[];
+  totalRecords?: number
   actions?: boolean;
   bulkActions?: boolean;
   search?: boolean;
+  sorting?: boolean;
+  initialSort?: SortConfig;
   onSearch?: (searchTerm: string) => void;
+  onSort?: (field: string, direction: SortOrder) => void;
   pagination?: boolean;
+  page?: number;
+  rowsPerPage?: number;
   onPageChange?: (page: number, rowsPerPage: number) => void;
   onEdit?: (row: any, index: number) => void;
   onDelete?: (row: any, index: number) => void; 
   onBulkDelete?: (selectedIndices: number[]) => void; 
 }
 
-const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], actions = false, bulkActions = false, search = false, onSearch, pagination = false, onPageChange, onEdit, onDelete, onBulkDelete }) => {
+const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], totalRecords, actions = false, bulkActions = false, search = false, sorting = false, initialSort, onSearch, onSort, pagination = false, page = 0, rowsPerPage = 10, onPageChange, onEdit, onDelete, onBulkDelete }) => {
     const [selected, setSelected] = useState<number[]>([]);
     const [searchTerm, setSearchTerm] = useState<string>("");
-    const [page, setPage] = useState<number>(0);
-    const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+    const [sortConfig, setSortConfig] = useState<SortConfig | null>(initialSort || null);
 
     const handleSelectAll = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.checked) {
@@ -74,6 +88,54 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], actions 
 
         setSelected(newSelected);
     };
+
+    const handleSort = (field: string) => {
+        if (!sorting) return;
+        
+        let direction: SortOrder = 'asc';
+        
+        if (sortConfig && sortConfig.field === field && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        
+        setSortConfig({ field, direction });
+        onSort?.(field, direction);
+    };
+
+    const getSortedData = () => {
+        if (!sorting || !sortConfig) return data;
+
+        if (onSort) return data;
+        
+        return [...data].sort((a, b) => {
+            const aValue = a[sortConfig.field];
+            const bValue = b[sortConfig.field];
+            
+            if (aValue === null || aValue === undefined) return 1;
+            if (bValue === null || bValue === undefined) return -1;
+            
+            if (typeof aValue === 'string' && typeof bValue === 'string') {
+                return sortConfig.direction === 'asc' 
+                    ? aValue.localeCompare(bValue)
+                    : bValue.localeCompare(aValue);
+            }
+            
+            if (typeof aValue === 'number' && typeof bValue === 'number') {
+                return sortConfig.direction === 'asc' 
+                    ? aValue - bValue 
+                    : bValue - aValue;
+            }
+            
+            const aStr = String(aValue);
+            const bStr = String(bValue);
+            return sortConfig.direction === 'asc' 
+                ? aStr.localeCompare(bStr)
+                : bStr.localeCompare(aStr);
+        });
+    };
+
+    const displayData = getSortedData();
+
   
     return (
         <>
@@ -152,7 +214,26 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], actions 
                 )}
                 {columns.map((column) => (
                     <TableCell key={column.field}>
-                        {column.headerName || column.field}
+                        {sorting && (column.sortable !== false) ? (
+                            <TableSortLabel
+                                active={sortConfig?.field === column.field}
+                                direction={sortConfig?.field === column.field ? sortConfig.direction : 'asc'}
+                                onClick={() => handleSort(column.field)}
+                                sx={{ 
+                                    fontWeight: 'inherit',
+                                    '& .MuiTableSortLabel-icon': {
+                                        opacity: sortConfig?.field === column.field ? 1 : 0.5,
+                                    },
+                                    '& .MuiTableSortLabel-icon path': {
+                                        fill: sortConfig?.field === column.field ? 'primary.main !important' : 'rgba(0, 0, 0, 0.54) !important'
+                                    }
+                                }}
+                            >
+                                {column.headerName || column.field}
+                            </TableSortLabel>
+                        ) : (
+                            column.headerName || column.field
+                        )}
                     </TableCell>
                 ))}
                 {actions && (
@@ -161,7 +242,7 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], actions 
             </TableRow>
             </TableHead>
             <TableBody>
-            {data.map((row, index) => (
+            {displayData.map((row, index) => (
                 <TableRow 
                     key={row.id || index}
                     hover
@@ -208,17 +289,14 @@ const DataTable: React.FC<DataTableProps> = ({ data = [], columns = [], actions 
         {pagination && (
             <TablePagination
                 component="div"
-                count={data.length}
+                count={totalRecords || displayData.length}
                 page={page}
                 onPageChange={(_, newPage) => {
-                    setPage(newPage)
                     onPageChange?.(newPage, rowsPerPage);
                 }}
                 rowsPerPage={rowsPerPage}
                 onRowsPerPageChange={(event) => {
                     const newRowsPerPage = parseInt(event.target.value, 10);
-                    setRowsPerPage(newRowsPerPage);
-                    setPage(0);
                     onPageChange?.(0, newRowsPerPage);
                 }}
                 rowsPerPageOptions={[5, 10, 25, 50, 100]}

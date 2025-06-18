@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Avatar } from '@mui/material';
+import { Box, Button, Avatar, CircularProgress } from '@mui/material';
 import apiService from '@/lib/api-service';
 
 interface UserResponse {
@@ -16,7 +16,6 @@ const SidebarProfile = () => {
     businessName: '',
   });
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
-  const [imageLoading, setImageLoading] = useState(true);
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -40,15 +39,12 @@ const SidebarProfile = () => {
 
     const fetchProfileImage = async () => {
       try {
-        setImageLoading(true);
         const imageBlob = await apiService.getBlob('/person/getimage/true');
         const imageUrl = URL.createObjectURL(imageBlob);
         setProfileImageUrl(imageUrl);
       } catch (error) {
         console.error('Failed to fetch profile image:', error);
         setProfileImageUrl(null);
-      } finally {
-        setImageLoading(false);
       }
     };
 
@@ -114,7 +110,7 @@ const SidebarProfile = () => {
       >
         <Avatar
           alt={profileData.name}
-          src={!imageLoading && profileImageUrl ? profileImageUrl : undefined}
+          src={profileImageUrl ? profileImageUrl : undefined}
           sx={{
             width: 40,
             height: 40,
@@ -122,7 +118,7 @@ const SidebarProfile = () => {
             fontWeight: 600,
           }}
         >
-          {(!profileImageUrl || imageLoading) && (profileData.name?.[0]?.toUpperCase() || 'U')}
+          {!profileImageUrl && (profileData.name?.[0]?.toUpperCase() || 'U')}
         </Avatar>
 
         <Box>
