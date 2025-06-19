@@ -4,18 +4,23 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Box } from "@mui/material";
 import TarsilSidebar from "./sidebar/TarsilSidebar";
+import type { MenuItem } from "@/lib/menu-builder";
 import Header from "./Header";
-import { useSidebarMode, SidebarMode } from "@/components/sidebar/useSidebarMode";
+import {
+    useSidebarMode,
+    SidebarMode,
+} from "@/components/sidebar/useSidebarMode";
 
 interface LayoutProps {
     children: React.ReactNode;
     sessionId?: string;
+    menuItems: MenuItem[];
 }
 
 const sidebarWidth = 270;
 const iconOnlyWidth = 70;
 
-const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
+const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
     const pathname = usePathname();
     const sidebarMode: SidebarMode = useSidebarMode();
     const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -49,7 +54,6 @@ const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
         return "full";
     })();
 
-
     const computedSidebarWidth =
         effectiveSidebarMode === "full"
             ? sidebarWidth
@@ -79,8 +83,8 @@ const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
                     <TarsilSidebar
                         isSidebarOpen={isSidebarOpen}
                         onSidebarClose={handleSidebarClose}
-                        sessionId={sessionId}
-                        sidebarMode={effectiveSidebarMode} 
+                        menuItems={menuItems}
+                        sidebarMode={effectiveSidebarMode}
                     />
                 </Box>
             )}
@@ -90,7 +94,7 @@ const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
                 <TarsilSidebar
                     isSidebarOpen={isSidebarOpen}
                     onSidebarClose={handleSidebarClose}
-                    sessionId={sessionId}
+                    menuItems={menuItems}
                     sidebarMode={sidebarMode}
                 />
             )}

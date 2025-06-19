@@ -183,142 +183,120 @@ const DataTable: React.FC<DataTableProps> = ({
         <>
             {bulkActions && (
                 <Toolbar
-                sx={{
-                    position: "sticky",
-                    top: 0,
-                    zIndex: 3,
-                    backgroundColor: "white",
-                    borderBottom: "1px solid #e0e0e0",
-                    padding: "12px 16px",
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 1.5,
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                }}
-            >
-                {selected.length > 0 ? (
-                    <>
-                        <Typography sx={{ flexGrow: 1 }}>
-                            {selected.length} selected
-                        </Typography>
-                        <Button
-                            variant="contained"
-                            color="error"
-                            size="small"
-                            startIcon={<IconTrash size={16} />}
-                            onClick={() => onBulkDelete?.(selected)}
-                        >
-                            Delete Selected
-                        </Button>
-                    </>
-                ) : (
-                    <Stack
-                        direction="row"
-                        spacing={0.75}
-                        alignItems="center"
-                        sx={{
-                            width: "100%",
-                            flexWrap: isSmallScreen ? "nowrap" : "wrap", 
-                            overflowX: isSmallScreen ? "auto" : "visible", 
-                        }}
-                    >
-                        {/* Row count selector */}
-                        <TextField
-                            select
-                            SelectProps={{ native: true }}
-                            value={rowsPerPage}
-                            onChange={(e) =>
-                                onPageChange?.(0, parseInt(e.target.value, 10))
-                            }
-                            size="small"
-                            sx={{
-                                width: 100,
-                                "& select": {
-                                    appearance: "none",
-                                    padding: "6px 24px 6px 8px",
-                                    background: `url("data:image/svg+xml;utf8,<svg fill='gray' height='12' viewBox='0 0 24 24' width='12' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>") no-repeat right 8px center`,
-                                    backgroundColor: "#fff",
-                                    backgroundSize: "12px",
-                                    fontSize: "0.875rem",
-                                    borderRadius: "4px",
-                                },
-                            }}
-                        >
-                            {[5, 10, 25, 50, 100].map((value) => (
-                                <option key={value} value={value}>
-                                    {value} items
-                                </option>
-                            ))}
-                        </TextField>
-
-                        <TextField
-                            size="small"
-                            placeholder="Search..."
-                            value={searchTerm}
-                            sx={{
-                                minWidth: isSmallScreen ? 100 : 240,
-                                flexGrow: 1,
-                            }}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") onSearch?.(searchTerm);
-                            }}
-                            InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconButton
-                                            size="small"
-                                            onClick={() => onSearch?.(searchTerm)}
-                                            edge="end"
-                                        >
-                                            <IconSearch size={16} />
-                                        </IconButton>
-                                    </InputAdornment>
-                                ),
-                            }}
-                        />
-
-                        {/* Search Button */}
-                        {isSmallScreen ? (
-                            <Tooltip title="Search">
-                                <IconButton
-                                    size="small"
-                                    sx={{ backgroundColor: "#28a745", color: "white" }}
-                                    onClick={() => onSearch?.(searchTerm)}
-                                >
-                                    <IconSearch size={18} />
-                                </IconButton>
-                            </Tooltip>
-                        ) : (
+                    sx={{
+                        position: "sticky",
+                        top: 0,
+                        zIndex: 3,
+                        backgroundColor: "white",
+                        borderBottom: "1px solid #e0e0e0",
+                        padding: "12px 16px",
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 1.5,
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                    }}
+                >
+                    {selected.length > 0 ? (
+                        <>
+                            <Typography sx={{ flexGrow: 1 }}>
+                                {selected.length} selected
+                            </Typography>
                             <Button
-                                size="small"
                                 variant="contained"
-                                sx={{
-                                    backgroundColor: "#28a745",
-                                    "&:hover": { backgroundColor: "#218838" },
-                                    textTransform: "none",
-                                    minWidth: 85,
-                                }}
-                                onClick={() => onSearch?.(searchTerm)}
+                                color="error"
+                                size="small"
+                                startIcon={<IconTrash size={16} />}
+                                onClick={() => onBulkDelete?.(selected)}
                             >
-                                Search
+                                Delete Selected
                             </Button>
-                        )}
+                        </>
+                    ) : (
+                        <Stack
+                            direction="row"
+                            spacing={0.75}
+                            alignItems="center"
+                            sx={{
+                                width: "100%",
+                                flexWrap: isSmallScreen ? "nowrap" : "wrap",
+                                overflowX: isSmallScreen ? "auto" : "visible",
+                            }}
+                        >
+                            {/* Row count selector */}
+                            <TextField
+                                select
+                                SelectProps={{ native: true }}
+                                value={rowsPerPage}
+                                onChange={(e) =>
+                                    onPageChange?.(
+                                        0,
+                                        parseInt(e.target.value, 10),
+                                    )
+                                }
+                                size="small"
+                                sx={{
+                                    width: 100,
+                                    "& select": {
+                                        appearance: "none",
+                                        padding: "6px 24px 6px 8px",
+                                        background: `url("data:image/svg+xml;utf8,<svg fill='gray' height='12' viewBox='0 0 24 24' width='12' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>") no-repeat right 8px center`,
+                                        backgroundColor: "#fff",
+                                        backgroundSize: "12px",
+                                        fontSize: "0.875rem",
+                                        borderRadius: "4px",
+                                    },
+                                }}
+                            >
+                                {[5, 10, 25, 50, 100].map((value) => (
+                                    <option key={value} value={value}>
+                                        {value} items
+                                    </option>
+                                ))}
+                            </TextField>
 
-                        {/* Clear Button */}
-                        {searchTerm &&
-                            (isSmallScreen ? (
-                                <Tooltip title="Clear">
+                            <TextField
+                                size="small"
+                                placeholder="Search..."
+                                value={searchTerm}
+                                sx={{
+                                    minWidth: isSmallScreen ? 100 : 240,
+                                    flexGrow: 1,
+                                }}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter")
+                                        onSearch?.(searchTerm);
+                                }}
+                                InputProps={{
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            <IconButton
+                                                size="small"
+                                                onClick={() =>
+                                                    onSearch?.(searchTerm)
+                                                }
+                                                edge="end"
+                                            >
+                                                <IconSearch size={16} />
+                                            </IconButton>
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+
+                            {/* Search Button */}
+                            {isSmallScreen ? (
+                                <Tooltip title="Search">
                                     <IconButton
                                         size="small"
-                                        sx={{ backgroundColor: "#dc3545", color: "white" }}
-                                        onClick={() => {
-                                            setSearchTerm("");
-                                            onSearch?.("");
+                                        sx={{
+                                            backgroundColor: "#28a745",
+                                            color: "white",
                                         }}
+                                        onClick={() => onSearch?.(searchTerm)}
                                     >
-                                        <IconX size={18} />
+                                        <IconSearch size={18} />
                                     </IconButton>
                                 </Tooltip>
                             ) : (
@@ -326,54 +304,94 @@ const DataTable: React.FC<DataTableProps> = ({
                                     size="small"
                                     variant="contained"
                                     sx={{
-                                        backgroundColor: "#dc3545",
-                                        "&:hover": { backgroundColor: "#c82333" },
+                                        backgroundColor: "#28a745",
+                                        "&:hover": {
+                                            backgroundColor: "#218838",
+                                        },
                                         textTransform: "none",
                                         minWidth: 85,
                                     }}
-                                    onClick={() => {
-                                        setSearchTerm("");
-                                        onSearch?.("");
-                                    }}
+                                    onClick={() => onSearch?.(searchTerm)}
                                 >
-                                    Clear
+                                    Search
                                 </Button>
-                            ))}
+                            )}
 
-                        {/* Add Item Button */}
-                        {isSmallScreen ? (
-                            <Tooltip title="Add Item">
-                                <IconButton
-                                    size="small"
-                                    sx={{
-                                        backgroundColor: "#007bff",
-                                        color: "white",
-                                    }}
-                                    onClick={onAddItemClick}
-                                >
-                                    <IconPlus size={18} />
+                            {/* Clear Button */}
+                            {searchTerm &&
+                                (isSmallScreen ? (
+                                    <Tooltip title="Clear">
+                                        <IconButton
+                                            size="small"
+                                            sx={{
+                                                backgroundColor: "#dc3545",
+                                                color: "white",
+                                            }}
+                                            onClick={() => {
+                                                setSearchTerm("");
+                                                onSearch?.("");
+                                            }}
+                                        >
+                                            <IconX size={18} />
+                                        </IconButton>
+                                    </Tooltip>
+                                ) : (
+                                    <Button
+                                        size="small"
+                                        variant="contained"
+                                        sx={{
+                                            backgroundColor: "#dc3545",
+                                            "&:hover": {
+                                                backgroundColor: "#c82333",
+                                            },
+                                            textTransform: "none",
+                                            minWidth: 85,
+                                        }}
+                                        onClick={() => {
+                                            setSearchTerm("");
+                                            onSearch?.("");
+                                        }}
+                                    >
+                                        Clear
+                                    </Button>
+                                ))}
+
+                            {/* Add Item Button */}
+                            {isSmallScreen ? (
+                                <Tooltip title="Add Item">
+                                    <IconButton
+                                        size="small"
+                                        sx={{
+                                            backgroundColor: "#007bff",
+                                            color: "white",
+                                        }}
+                                        onClick={onAddItemClick}
+                                    >
+                                        <IconPlus size={18} />
+                                    </IconButton>
+                                </Tooltip>
+                            ) : (
+                                renderToolbarLeft?.()
+                            )}
+
+                            {/* Refresh Button */}
+                            <Tooltip title="Reset">
+                                <IconButton onClick={() => onSearch?.("")}>
+                                    <IconRefresh size={18} />
                                 </IconButton>
                             </Tooltip>
-                        ) : (
-                            renderToolbarLeft?.()
-                        )}
-
-                        {/* Refresh Button */}
-                        <Tooltip title="Reset">
-                            <IconButton onClick={() => onSearch?.("")}>
-                                <IconRefresh size={18} />
-                            </IconButton>
-                        </Tooltip>
-                    </Stack>
-                )}
-            </Toolbar>
-
+                        </Stack>
+                    )}
+                </Toolbar>
             )}
-            <TableContainer component={Paper} sx={{
-                maxHeight: "calc(100vh - 200px)",
-                overflowY: "auto",
-                position: "relative",
-            }}>
+            <TableContainer
+                component={Paper}
+                sx={{
+                    maxHeight: "calc(100vh - 200px)",
+                    overflowY: "auto",
+                    position: "relative",
+                }}
+            >
                 <Table
                     sx={{
                         "& .MuiTableCell-root": {
@@ -384,10 +402,10 @@ const DataTable: React.FC<DataTableProps> = ({
                     <TableHead
                         sx={{
                             position: "sticky",
-                            top: 0, 
+                            top: 0,
                             zIndex: 2,
-                            backgroundColor: "#f9f9f9", 
-                            boxShadow: "0 2px 4px rgba(0, 0, 0, 0.03)", 
+                            backgroundColor: "#f9f9f9",
+                            boxShadow: "0 2px 4px rgba(0, 0, 0, 0.03)",
                         }}
                     >
                         <TableRow>
@@ -411,21 +429,29 @@ const DataTable: React.FC<DataTableProps> = ({
                                     key={column.field}
                                     sx={{
                                         minWidth:
-                                            isSmallScreen && column.field === "itemName"
+                                            isSmallScreen &&
+                                            column.field === "itemName"
                                                 ? 150
-                                                : isSmallScreen && column.field === "itemId"
-                                                ? 40
-                                                : isSmallScreen && column.field === "itemTypeName"
-                                                ? 120
-                                                : undefined,
+                                                : isSmallScreen &&
+                                                    column.field === "itemId"
+                                                  ? 40
+                                                  : isSmallScreen &&
+                                                      column.field ===
+                                                          "itemTypeName"
+                                                    ? 120
+                                                    : undefined,
                                         maxWidth:
-                                            isSmallScreen && column.field === "itemId"
+                                            isSmallScreen &&
+                                            column.field === "itemId"
                                                 ? 60
-                                                : isSmallScreen && column.field === "itemName"
-                                                ? 180
-                                                : isSmallScreen && column.field === "itemTypeName"
-                                                ? 140
-                                                : undefined,
+                                                : isSmallScreen &&
+                                                    column.field === "itemName"
+                                                  ? 180
+                                                  : isSmallScreen &&
+                                                      column.field ===
+                                                          "itemTypeName"
+                                                    ? 140
+                                                    : undefined,
                                         whiteSpace: "nowrap",
                                         overflow: "hidden",
                                         textOverflow: "ellipsis",
@@ -433,25 +459,33 @@ const DataTable: React.FC<DataTableProps> = ({
                                 >
                                     {sorting && column.sortable !== false ? (
                                         <TableSortLabel
-                                            active={sortConfig?.field === column.field}
+                                            active={
+                                                sortConfig?.field ===
+                                                column.field
+                                            }
                                             direction={
-                                                sortConfig?.field === column.field
+                                                sortConfig?.field ===
+                                                column.field
                                                     ? sortConfig.direction
                                                     : "asc"
                                             }
-                                            onClick={() => handleSort(column.field)}
+                                            onClick={() =>
+                                                handleSort(column.field)
+                                            }
                                             sx={{
                                                 "&:hover": {
                                                     color: "primary.main",
-                                                    "& .MuiTableSortLabel-icon": {
-                                                        color: "primary.main",
-                                                    },
+                                                    "& .MuiTableSortLabel-icon":
+                                                        {
+                                                            color: "primary.main",
+                                                        },
                                                 },
                                                 "&.Mui-active": {
                                                     color: "primary.main",
-                                                    "& .MuiTableSortLabel-icon": {
-                                                        color: "primary.main",
-                                                    },
+                                                    "& .MuiTableSortLabel-icon":
+                                                        {
+                                                            color: "primary.main",
+                                                        },
                                                 },
                                             }}
                                         >
@@ -466,15 +500,18 @@ const DataTable: React.FC<DataTableProps> = ({
                             {actions && (
                                 <TableCell
                                     sx={{
-                                        minWidth: isSmallScreen ? 85 : undefined,
-                                        maxWidth: isSmallScreen ? 85 : undefined,
+                                        minWidth: isSmallScreen
+                                            ? 85
+                                            : undefined,
+                                        maxWidth: isSmallScreen
+                                            ? 85
+                                            : undefined,
                                         whiteSpace: "nowrap",
                                     }}
                                 >
                                     Actions
                                 </TableCell>
                             )}
-
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -539,115 +576,131 @@ const DataTable: React.FC<DataTableProps> = ({
                 </Table>
             </TableContainer>
             {pagination && (
-    <div
-        style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "12px 24px",
-            backgroundColor: "#f8f9fa",
-            borderTop: "1px solid #dee2e6",
-        }}
-    >
-        {/* Left section: arrows and pagination controls */}
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            {/* Left Arrow */}
-            <IconButton
-                onClick={() => {
-                    if (page > 0) onPageChange?.(page - 1, rowsPerPage);
-                }}
-                disabled={page === 0}
-                size="small"
-            >
-                <span style={{ fontSize: "1.2rem" }}>←</span>
-            </IconButton>
-
-            {/* Page numbers */}
-            <Typography
-                component="span"
-                sx={{
-                    fontWeight: "bold",
-                    fontSize: "0.9rem",
-                    color: "#007bff",
-                    minWidth: 24,
-                    textAlign: "center",
-                }}
-            >
-                {page + 1}
-            </Typography>
-
-            {totalRecords && totalRecords > rowsPerPage * 2 && (
-                <>
-                    <Typography component="span" sx={{ mx: 1 }}>
-                        ...
-                    </Typography>
-                    <Typography
-                        component="span"
-                        sx={{ fontSize: "0.9rem", color: "#333" }}
+                <div
+                    style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "12px 24px",
+                        backgroundColor: "#f8f9fa",
+                        borderTop: "1px solid #dee2e6",
+                    }}
+                >
+                    {/* Left section: arrows and pagination controls */}
+                    <div
+                        style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 8,
+                        }}
                     >
-                        {Math.ceil(totalRecords / rowsPerPage)}
+                        {/* Left Arrow */}
+                        <IconButton
+                            onClick={() => {
+                                if (page > 0)
+                                    onPageChange?.(page - 1, rowsPerPage);
+                            }}
+                            disabled={page === 0}
+                            size="small"
+                        >
+                            <span style={{ fontSize: "1.2rem" }}>←</span>
+                        </IconButton>
+
+                        {/* Page numbers */}
+                        <Typography
+                            component="span"
+                            sx={{
+                                fontWeight: "bold",
+                                fontSize: "0.9rem",
+                                color: "#007bff",
+                                minWidth: 24,
+                                textAlign: "center",
+                            }}
+                        >
+                            {page + 1}
+                        </Typography>
+
+                        {totalRecords && totalRecords > rowsPerPage * 2 && (
+                            <>
+                                <Typography component="span" sx={{ mx: 1 }}>
+                                    ...
+                                </Typography>
+                                <Typography
+                                    component="span"
+                                    sx={{ fontSize: "0.9rem", color: "#333" }}
+                                >
+                                    {Math.ceil(totalRecords / rowsPerPage)}
+                                </Typography>
+                            </>
+                        )}
+
+                        {/* Right Arrow */}
+                        <IconButton
+                            onClick={() => {
+                                const lastPage =
+                                    Math.ceil(
+                                        (totalRecords || 0) / rowsPerPage,
+                                    ) - 1;
+                                if (page < lastPage)
+                                    onPageChange?.(page + 1, rowsPerPage);
+                            }}
+                            disabled={
+                                page >=
+                                Math.ceil((totalRecords || 0) / rowsPerPage) - 1
+                            }
+                            size="small"
+                        >
+                            <span style={{ fontSize: "1.2rem" }}>→</span>
+                        </IconButton>
+
+                        {/* Page label */}
+                        <TextField
+                            select
+                            SelectProps={{ native: true }}
+                            value={page}
+                            onChange={(e) => {
+                                const selectedPage = parseInt(
+                                    e.target.value,
+                                    10,
+                                );
+                                onPageChange?.(selectedPage, rowsPerPage);
+                            }}
+                            size="small"
+                            sx={{
+                                minWidth: 90,
+                                ml: 1,
+                                "& select": {
+                                    padding: "6px 8px",
+                                    fontSize: "0.875rem",
+                                },
+                            }}
+                        >
+                            {Array.from({
+                                length: Math.ceil(
+                                    (totalRecords || 0) / rowsPerPage,
+                                ),
+                            }).map((_, i) => (
+                                <option key={i} value={i}>
+                                    Page {i + 1}
+                                </option>
+                            ))}
+                        </TextField>
+                    </div>
+
+                    {/* Right section: summary */}
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            color: "#333",
+                            ml: isSmallScreen ? 3 : 2,
+                        }}
+                    >
+                        Showing {page * rowsPerPage + 1} to{" "}
+                        {Math.min((page + 1) * rowsPerPage, totalRecords || 0)}{" "}
+                        of {totalRecords || 0} entries
                     </Typography>
-                </>
+                </div>
             )}
-
-            {/* Right Arrow */}
-            <IconButton
-                onClick={() => {
-                    const lastPage = Math.ceil((totalRecords || 0) / rowsPerPage) - 1;
-                    if (page < lastPage) onPageChange?.(page + 1, rowsPerPage);
-                }}
-                disabled={page >= Math.ceil((totalRecords || 0) / rowsPerPage) - 1}
-                size="small"
-            >
-                <span style={{ fontSize: "1.2rem" }}>→</span>
-            </IconButton>
-
-            {/* Page label */}
-            <TextField
-                select
-                SelectProps={{ native: true }}
-                value={page}
-                onChange={(e) => {
-                    const selectedPage = parseInt(e.target.value, 10);
-                    onPageChange?.(selectedPage, rowsPerPage);
-                }}
-                size="small"
-                sx={{
-                    minWidth: 90,
-                    ml: 1,
-                    "& select": {
-                        padding: "6px 8px",
-                        fontSize: "0.875rem",
-                    },
-                }}
-            >
-                {Array.from({
-                    length: Math.ceil((totalRecords || 0) / rowsPerPage),
-                }).map((_, i) => (
-                    <option key={i} value={i}>
-                        Page {i + 1}
-                    </option>
-                ))}
-            </TextField>
-
-
-        </div>
-
-        {/* Right section: summary */}
-        <Typography
-            variant="body2"
-            sx={{ 
-                color: "#333",
-                ml: isSmallScreen ? 3 : 2 
-            }}
-        >
-            Showing {page * rowsPerPage + 1} to{" "}
-            {Math.min((page + 1) * rowsPerPage, totalRecords || 0)} of{" "}
-            {totalRecords || 0} entries
-        </Typography>
-    </div>
-)}
-
         </>
     );
 };

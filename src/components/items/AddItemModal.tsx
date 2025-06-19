@@ -97,7 +97,7 @@ interface ItemPayload {
 
 const buildItemPayload = (
     formData: ItemFormData,
-    rights: Set<Rights>,
+    rights: Set<Rights>
 ): ItemPayload => {
     const payload: ItemPayload = {
         itemId: 0,
@@ -377,23 +377,25 @@ const AddItemModal: React.FC<AddItemModalProps> = ({
                 sx: { minHeight: "600px" },
             }}
         >
-            <DialogTitle>
+            <DialogTitle sx={{ backgroundColor: "primary.main", p: 1 }}>
                 <Box
                     display="flex"
                     alignItems="center"
                     justifyContent="between"
+                    p={{ x: 2, y: 0 }}
                 >
                     <Typography
                         variant="h6"
                         component="div"
                         sx={{ flexGrow: 1 }}
+                        color="white"
                     >
                         Add New Item
                     </Typography>
                     <IconButton
                         aria-label="close"
                         onClick={handleClose}
-                        sx={{ color: "grey.500" }}
+                        sx={{ color: "white", p: 0 }}
                     >
                         <CloseIcon />
                     </IconButton>

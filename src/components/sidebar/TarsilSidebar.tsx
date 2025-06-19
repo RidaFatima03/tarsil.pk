@@ -1,28 +1,31 @@
+// components/sidebar/TarsilSidebar.tsx
 import React from "react";
 import { Box, Drawer, Typography, IconButton, Tooltip } from "@mui/material";
-import SidebarItems from "./SidebarItems";
+import ClientSidebarWrapper from "./ClientSidebarWrapper"; // Import this instead
 import tarsilIcon from "/public/tarsil-icon.ico";
 import Image from "next/image";
 import SidebarProfile from "./SidebarProfile";
 import CloseIcon from "@mui/icons-material/Close";
+import type { MenuItem } from "@/lib/menu-builder"; // Import the type
 
 export type SidebarMode = "full" | "iconOnly" | "drawerFullScreen";
 
 interface TarsilSidebarProps {
     isSidebarOpen: boolean;
     onSidebarClose: (event?: React.MouseEvent<HTMLElement>) => void;
-    sessionId?: string;
+    menuItems: MenuItem[]; // Add this prop
     sidebarMode: SidebarMode;
 }
 
 const TarsilSidebar = ({
     isSidebarOpen,
     onSidebarClose,
-    sessionId,
+    menuItems, // Use this instead of sessionId
     sidebarMode,
 }: TarsilSidebarProps) => {
     const isIconOnly = sidebarMode === "iconOnly";
-    const sidebarWidth = sidebarMode === "full" ? 270 : isIconOnly ? 70 : "100vw";
+    const sidebarWidth =
+        sidebarMode === "full" ? 270 : isIconOnly ? 70 : "100vw";
 
     const handleDrawerClose = () => {
         onSidebarClose();
@@ -33,7 +36,9 @@ const TarsilSidebar = ({
             anchor="left"
             open={isSidebarOpen}
             onClose={handleDrawerClose}
-            variant={sidebarMode === "drawerFullScreen" ? "temporary" : "persistent"}
+            variant={
+                sidebarMode === "drawerFullScreen" ? "temporary" : "persistent"
+            }
             PaperProps={{
                 sx: {
                     boxSizing: "border-box",
@@ -52,7 +57,7 @@ const TarsilSidebar = ({
                     overflow: "visible",
                 }}
             >
-                {/* Logo Area */}
+                {/* Logo Area - keep as is */}
                 <Box
                     sx={{
                         display: "flex",
@@ -86,7 +91,7 @@ const TarsilSidebar = ({
                     )}
                 </Box>
 
-                {/* Close button for mobile */}
+                {/* Close button for mobile - keep as is */}
                 {sidebarMode === "drawerFullScreen" && (
                     <Box
                         sx={{
@@ -97,23 +102,26 @@ const TarsilSidebar = ({
                         }}
                     >
                         <Tooltip title="Close Sidebar" placement="bottom" arrow>
-                            <IconButton onClick={handleDrawerClose} size="small">
+                            <IconButton
+                                onClick={handleDrawerClose}
+                                size="small"
+                            >
                                 <CloseIcon />
                             </IconButton>
                         </Tooltip>
                     </Box>
                 )}
 
-                {/* Sidebar Menu */}
+                {/* Sidebar Menu - REPLACE THIS PART */}
                 <Box sx={{ flex: 1, overflow: "visible" }}>
-                    <SidebarItems
+                    <ClientSidebarWrapper
+                        menuItems={menuItems}
                         toggleMobileSidebar={onSidebarClose}
-                        sessionId={sessionId}
-                        isIconOnly={isIconOnly}
+                        isIconOnly={false}
                     />
                 </Box>
 
-                {/* Footer/Profile */}
+                {/* Footer/Profile - keep as is */}
                 <SidebarProfile isIconOnly={isIconOnly} />
             </Box>
         </Drawer>

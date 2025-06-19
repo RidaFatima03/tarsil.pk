@@ -35,7 +35,7 @@ export interface MenuItem {
 
 export async function filterRights(
     sessionId: string,
-    neededRights: Rights[]
+    neededRights: Rights[],
 ): Promise<Set<Rights>> {
     try {
         const response = await fetch("/api/rights/filter", {

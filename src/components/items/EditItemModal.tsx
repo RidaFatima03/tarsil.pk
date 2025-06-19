@@ -135,7 +135,7 @@ interface GetApiResponse {
 const buildItemPayload = (
     formData: ItemFormData,
     rights: Set<Rights>,
-    itemId: number,
+    itemId: number
 ): ItemPayload => {
     const payload: ItemPayload = {
         itemId: itemId,
@@ -207,7 +207,7 @@ const EditItemModal: React.FC<EditItemModalProps> = ({
             setLoading(true);
             try {
                 const response = await apiService.get<GetApiResponse>(
-                    `/item/getitembyid/${itemId}`,
+                    `/item/getitembyid/${itemId}`
                 );
 
                 if (response.status === "Success") {
@@ -462,23 +462,25 @@ const EditItemModal: React.FC<EditItemModalProps> = ({
                 sx: { minHeight: "600px" },
             }}
         >
-            <DialogTitle>
+            <DialogTitle sx={{ backgroundColor: "primary.main", p: 1 }}>
                 <Box
                     display="flex"
                     alignItems="center"
                     justifyContent="between"
+                    p={{ x: 2, y: 0 }}
                 >
                     <Typography
                         variant="h6"
                         component="div"
                         sx={{ flexGrow: 1 }}
+                        color="white"
                     >
                         Edit Item
                     </Typography>
                     <IconButton
                         aria-label="close"
                         onClick={handleClose}
-                        sx={{ color: "grey.500" }}
+                        sx={{ color: "white", p: 0 }}
                     >
                         <CloseIcon />
                     </IconButton>

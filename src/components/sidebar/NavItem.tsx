@@ -13,11 +13,7 @@ import {
     Box,
 } from "@mui/material";
 import Link from "next/link";
-import {
-    IconPoint,
-    IconChevronDown,
-    IconChevronUp,
-} from "@tabler/icons-react";
+import { IconPoint, IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 
 type NavItem = {
     id?: string;
@@ -87,7 +83,7 @@ const NavItem = ({
                     },
                 },
             },
-        })
+        }),
     );
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -99,7 +95,9 @@ const NavItem = ({
     };
 
     const IconComponent = item.icon || IconPoint;
-    const iconElement = <IconComponent size={24} color={hideMenu ? "primary" : undefined} />;
+    const iconElement = (
+        <IconComponent size={24} color={hideMenu ? "primary" : undefined} />
+    );
 
     const renderButtonContent = (
         <>
@@ -143,41 +141,42 @@ const NavItem = ({
         </>
     );
 
-    const listItemButton = hasHref && !hasPages ? (
-        <ListItemButton
-            component={Link}
-            href={item.href!}
-            disabled={item.disabled}
-            selected={pathDirect === item.href}
-            target={item.external ? "_blank" : undefined}
-            onClick={handleClick}
-            sx={{
-                justifyContent: hideMenu ? "center" : "flex-start",
-                px: hideMenu ? 1 : 2,
-                minHeight: 48,
-                display: "flex",
-                alignItems: "center",
-            }}
-        >
-            {renderButtonContent}
-        </ListItemButton>
-    ) : (
-        <ListItemButton
-            component="div"
-            disabled={item.disabled}
-            selected={pathDirect === item.href && !hasPages}
-            onClick={handleClick}
-            sx={{
-                justifyContent: hideMenu ? "center" : "flex-start",
-                px: hideMenu ? 1 : 2,
-                minHeight: 48,
-                display: "flex",
-                alignItems: "center",
-            }}
-        >
-            {renderButtonContent}
-        </ListItemButton>
-    );
+    const listItemButton =
+        hasHref && !hasPages ? (
+            <ListItemButton
+                component={Link}
+                href={item.href!}
+                disabled={item.disabled}
+                selected={pathDirect === item.href}
+                target={item.external ? "_blank" : undefined}
+                onClick={handleClick}
+                sx={{
+                    justifyContent: hideMenu ? "center" : "flex-start",
+                    px: hideMenu ? 1 : 2,
+                    minHeight: 48,
+                    display: "flex",
+                    alignItems: "center",
+                }}
+            >
+                {renderButtonContent}
+            </ListItemButton>
+        ) : (
+            <ListItemButton
+                component="div"
+                disabled={item.disabled}
+                selected={pathDirect === item.href && !hasPages}
+                onClick={handleClick}
+                sx={{
+                    justifyContent: hideMenu ? "center" : "flex-start",
+                    px: hideMenu ? 1 : 2,
+                    minHeight: 48,
+                    display: "flex",
+                    alignItems: "center",
+                }}
+            >
+                {renderButtonContent}
+            </ListItemButton>
+        );
 
     return (
         <>

@@ -32,10 +32,16 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
     useEffect(() => {
         const fetchProfileData = async () => {
             try {
-                const userRes = await apiService.get<UserResponse | { data: UserResponse }>("/person/get");
-                const user: UserResponse = "data" in userRes ? userRes.data : userRes;
+                const userRes = await apiService.get<
+                    UserResponse | { data: UserResponse }
+                >("/person/get");
+                const user: UserResponse =
+                    "data" in userRes ? userRes.data : userRes;
                 const name = user?.name || "[Unknown Name]";
-                const businessName = user?.companyName || user?.businessName || "[Unknown Business]";
+                const businessName =
+                    user?.companyName ||
+                    user?.businessName ||
+                    "[Unknown Business]";
                 setProfileData({ name, businessName });
             } catch (error) {
                 console.error("Failed to fetch profile data:", error);
@@ -44,7 +50,9 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
 
         const fetchProfileImage = async () => {
             try {
-                const imageBlob = await apiService.getBlob("/person/getimage/true");
+                const imageBlob = await apiService.getBlob(
+                    "/person/getimage/true",
+                );
                 const imageUrl = URL.createObjectURL(imageBlob);
                 setProfileImageUrl(imageUrl);
             } catch (error) {
@@ -93,7 +101,11 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
                 }}
             >
                 <Tooltip title="Logout" placement="right" arrow>
-                    <IconButton onClick={handleLogout} color="primary" size="large">
+                    <IconButton
+                        onClick={handleLogout}
+                        color="primary"
+                        size="large"
+                    >
                         <IconLogout size={24} />
                     </IconButton>
                 </Tooltip>
