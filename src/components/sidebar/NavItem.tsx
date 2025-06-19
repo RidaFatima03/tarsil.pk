@@ -9,32 +9,15 @@ import {
     ListItemText,
     ListItemButton,
     Collapse,
+    Tooltip,
+    Box,
 } from "@mui/material";
 import Link from "next/link";
 import {
-    IconLayoutDashboard,
-    IconMap2,
-    IconBulb,
-    IconReportAnalytics,
-    IconReceipt2,
-    IconAdjustments,
     IconPoint,
     IconChevronDown,
     IconChevronUp,
-    IconSettings,
-    IconFileText,
 } from "@tabler/icons-react";
-
-const iconMap: Record<string, React.ElementType> = {
-    Dashboard: IconLayoutDashboard,
-    Trackboard: IconMap2,
-    Adjustment: IconAdjustments,
-    Administration: IconSettings,
-    Operations: IconFileText,
-    Finances: IconReceipt2,
-    Reports: IconReportAnalytics,
-    "Training Videos": IconBulb,
-};
 
 type NavItem = {
     id?: string;
@@ -57,10 +40,16 @@ interface ItemType {
     pathDirect: string;
 }
 
-const NavItem = ({ item, level = 1, pathDirect, onClick }: ItemType) => {
+const NavItem = ({
+    item,
+    level = 1,
+    pathDirect,
+    onClick,
+    hideMenu = false,
+}: ItemType) => {
     const [open, setOpen] = useState<boolean>(false);
-
-    const hasPages = Boolean(item.pages);
+    const hasPages = Boolean(item.pages && item.pages.length > 0);
+    const hasHref = Boolean(item.href);
 
     const ListItemStyled = styled(ListItem)<{ selected?: boolean }>(
         ({ theme }) => ({
@@ -70,8 +59,9 @@ const NavItem = ({ item, level = 1, pathDirect, onClick }: ItemType) => {
                 marginBottom: "2px",
                 padding: "8px 10px",
                 borderRadius: "8px",
-                paddingLeft: "10px",
                 color: theme.palette.primary.main,
+                display: "flex",
+                alignItems: "center",
                 "& svg": {
                     color: theme.palette.primary.main,
                 },
@@ -97,76 +87,123 @@ const NavItem = ({ item, level = 1, pathDirect, onClick }: ItemType) => {
                     },
                 },
             },
-        }),
+        })
     );
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         if (hasPages) {
             setOpen(!open);
-        } else {
-            if (onClick) {
-                onClick(event);
-            }
+        } else if (onClick) {
+            onClick(event);
         }
     };
+
+    const IconComponent = item.icon || IconPoint;
+    const iconElement = <IconComponent size={24} color={hideMenu ? "primary" : undefined} />;
+
+    const renderButtonContent = (
+        <>
+            <ListItemIcon
+                sx={{
+                    minWidth: "36px",
+                    color: "inherit",
+                    justifyContent: "center",
+                    display: "flex",
+                    alignItems: "center",
+                    height: 40,
+                }}
+            >
+                {iconElement}
+            </ListItemIcon>
+
+            {!hideMenu && (
+                <ListItemText
+                    primaryTypographyProps={{
+                        fontWeight: 600,
+                        fontSize: "0.95rem",
+                    }}
+                >
+                    {item.title}
+                </ListItemText>
+            )}
+
+            {hasPages && !hideMenu && (
+                <ListItemIcon
+                    sx={{
+                        minWidth: "36px",
+                        p: "3px 0",
+                        color: "inherit",
+                        display: "flex",
+                        justifyContent: "flex-end",
+                    }}
+                >
+                    {open ? <IconChevronUp /> : <IconChevronDown />}
+                </ListItemIcon>
+            )}
+        </>
+    );
+
+    const listItemButton = hasHref && !hasPages ? (
+        <ListItemButton
+            component={Link}
+            href={item.href!}
+            disabled={item.disabled}
+            selected={pathDirect === item.href}
+            target={item.external ? "_blank" : undefined}
+            onClick={handleClick}
+            sx={{
+                justifyContent: hideMenu ? "center" : "flex-start",
+                px: hideMenu ? 1 : 2,
+                minHeight: 48,
+                display: "flex",
+                alignItems: "center",
+            }}
+        >
+            {renderButtonContent}
+        </ListItemButton>
+    ) : (
+        <ListItemButton
+            component="div"
+            disabled={item.disabled}
+            selected={pathDirect === item.href && !hasPages}
+            onClick={handleClick}
+            sx={{
+                justifyContent: hideMenu ? "center" : "flex-start",
+                px: hideMenu ? 1 : 2,
+                minHeight: 48,
+                display: "flex",
+                alignItems: "center",
+            }}
+        >
+            {renderButtonContent}
+        </ListItemButton>
+    );
 
     return (
         <>
             <List component="div" disablePadding key={item.id}>
                 <ListItemStyled>
-                    <ListItemButton
-                        component={hasPages ? "div" : Link}
-                        href={!hasPages ? item.href : undefined}
-                        disabled={item.disabled}
-                        selected={pathDirect === item.href && !hasPages}
-                        target={item.external ? "_blank" : ""}
-                        onClick={handleClick}
-                    >
-                        <ListItemIcon
-                            sx={{ minWidth: "36px", color: "inherit" }}
-                        >
-                            {React.createElement(
-                                level > 1
-                                    ? IconPoint
-                                    : iconMap[item.title || ""] || IconPoint,
-                                { size: 25 },
-                            )}
-                        </ListItemIcon>
-                        <ListItemText
-                            primaryTypographyProps={{
-                                fontWeight: 600,
-                                fontSize: "0.95rem",
-                            }}
-                        >
-                            {item.title}
-                        </ListItemText>
-                        {hasPages ? (
-                            <ListItemIcon
-                                sx={{
-                                    minWidth: "36px",
-                                    p: "3px 0",
-                                    color: "inherit",
-                                    display: "flex",
-                                    justifyContent: "flex-end",
-                                }}
-                            >
-                                {open ? <IconChevronUp /> : <IconChevronDown />}
-                            </ListItemIcon>
-                        ) : null}
-                    </ListItemButton>
+                    {hideMenu ? (
+                        <Tooltip title={item.title} placement="right" arrow>
+                            <Box sx={{ width: "100%" }}>{listItemButton}</Box>
+                        </Tooltip>
+                    ) : (
+                        listItemButton
+                    )}
                 </ListItemStyled>
             </List>
 
-            {item.pages && (
+            {hasPages && (
                 <Collapse in={open} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
-                        {item.pages.map((page: NavItem, index: number) => (
+                        {item.pages!.map((page, index) => (
                             <NavItem
-                                key={index}
+                                key={page.id || index}
                                 item={page}
                                 level={level + 1}
                                 pathDirect={pathDirect}
                                 onClick={onClick}
+                                hideMenu={hideMenu}
                             />
                         ))}
                     </List>

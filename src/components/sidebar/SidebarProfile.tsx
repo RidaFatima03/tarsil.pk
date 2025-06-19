@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Button, Avatar } from "@mui/material";
+import { Box, Button, Avatar, IconButton, Tooltip } from "@mui/material";
 import apiService from "@/lib/api-service";
+import { IconLogout } from "@tabler/icons-react";
 
 interface UserResponse {
     name?: string;
@@ -10,7 +11,11 @@ interface UserResponse {
     businessName?: string;
 }
 
-const SidebarProfile = () => {
+interface SidebarProfileProps {
+    isIconOnly?: boolean;
+}
+
+const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
     const [profileData, setProfileData] = useState({
         name: "",
         businessName: "",
@@ -19,7 +24,6 @@ const SidebarProfile = () => {
 
     useEffect(() => {
         if (!profileImageUrl) return;
-
         return () => {
             URL.revokeObjectURL(profileImageUrl);
         };
@@ -27,22 +31,11 @@ const SidebarProfile = () => {
 
     useEffect(() => {
         const fetchProfileData = async () => {
-            console.log("Starting profile data fetch...");
             try {
-                const userRes = await apiService.get<
-                    UserResponse | { data: UserResponse }
-                >("/person/get");
-
-                console.log("User Response:", userRes);
-
-                const user: UserResponse =
-                    "data" in userRes ? userRes.data : userRes;
+                const userRes = await apiService.get<UserResponse | { data: UserResponse }>("/person/get");
+                const user: UserResponse = "data" in userRes ? userRes.data : userRes;
                 const name = user?.name || "[Unknown Name]";
-                const businessName =
-                    user?.companyName ||
-                    user?.businessName ||
-                    "[Unknown Business]";
-
+                const businessName = user?.companyName || user?.businessName || "[Unknown Business]";
                 setProfileData({ name, businessName });
             } catch (error) {
                 console.error("Failed to fetch profile data:", error);
@@ -51,9 +44,7 @@ const SidebarProfile = () => {
 
         const fetchProfileImage = async () => {
             try {
-                const imageBlob = await apiService.getBlob(
-                    "/person/getimage/true",
-                );
+                const imageBlob = await apiService.getBlob("/person/getimage/true");
                 const imageUrl = URL.createObjectURL(imageBlob);
                 setProfileImageUrl(imageUrl);
             } catch (error) {
@@ -68,13 +59,11 @@ const SidebarProfile = () => {
 
     const handleLogout = async () => {
         try {
-            console.log("🚪 Initiating logout...");
             const res = await fetch("/api/person/logout", {
                 method: "POST",
             });
 
             const result = await res.json();
-
             if (!res.ok || !result.success) {
                 console.error("Logout failed:", result.message);
                 return;
@@ -82,7 +71,6 @@ const SidebarProfile = () => {
 
             localStorage.removeItem("authToken");
 
-            // Clean up the profile image URL before redirecting
             if (profileImageUrl) {
                 URL.revokeObjectURL(profileImageUrl);
             }
@@ -92,6 +80,26 @@ const SidebarProfile = () => {
             console.error("Logout error:", error);
         }
     };
+
+    if (isIconOnly) {
+        return (
+            <Box
+                sx={{
+                    width: "100%",
+                    py: 2,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                }}
+            >
+                <Tooltip title="Logout" placement="right" arrow>
+                    <IconButton onClick={handleLogout} color="primary" size="large">
+                        <IconLogout size={24} />
+                    </IconButton>
+                </Tooltip>
+            </Box>
+        );
+    }
 
     return (
         <Box
@@ -117,7 +125,7 @@ const SidebarProfile = () => {
             >
                 <Avatar
                     alt={profileData.name}
-                    src={profileImageUrl ? profileImageUrl : undefined}
+                    src={profileImageUrl || undefined}
                     sx={{
                         width: 40,
                         height: 40,

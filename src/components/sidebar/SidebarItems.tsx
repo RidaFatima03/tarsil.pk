@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Box, List, CircularProgress } from "@mui/material";
@@ -8,19 +10,22 @@ import { buildMenu } from "@/utils/menu-builder";
 interface SidebarItemsProps {
     toggleMobileSidebar?: (event?: React.MouseEvent<HTMLElement>) => void;
     sessionId?: string;
+    isIconOnly?: boolean;
 }
 
 interface MenuItem {
     navlabel?: boolean;
     id: string;
-    title: string;
+    title?: string;
     href?: string;
+    icon?: React.ElementType;
     pages?: MenuItem[];
 }
 
 const SidebarItems: React.FC<SidebarItemsProps> = ({
     toggleMobileSidebar,
     sessionId,
+    isIconOnly = false,
 }) => {
     const pathname = usePathname();
     const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -37,9 +42,12 @@ const SidebarItems: React.FC<SidebarItemsProps> = ({
             try {
                 setLoading(true);
                 const items = await buildMenu(sessionId);
-                setMenuItems(items);
+
+                console.log("Menu items from buildMenu:", items);
+
+                setMenuItems(items || []);
             } catch (error) {
-                console.error("Error building menu: ", error);
+                console.error("Error building menu:", error);
                 setMenuItems([]);
             } finally {
                 setLoading(false);
@@ -70,26 +78,31 @@ const SidebarItems: React.FC<SidebarItemsProps> = ({
     }
 
     return (
-        <Box sx={{ px: 3 }}>
+        <Box sx={{
+            px: isIconOnly ? 0.5 : 3,
+            overflow: "visible",          
+            display: "flex",
+            flexDirection: "column",
+            alignItems: isIconOnly ? "center" : "stretch",
+        }}>
+
             <List sx={{ pt: 0 }} className="sidebarNav" component="div">
                 {menuItems.map((item) => {
-                    if (item.navlabel) {
-                        return (
-                            <NavGroup
-                                title={item.title}
-                                key={item.title || `navgroup-${Math.random()}`}
-                            />
-                        );
-                    } else {
-                        return (
-                            <NavItem
-                                item={item}
-                                key={item.id}
-                                pathDirect={pathname}
-                                onClick={handleClick}
-                            />
-                        );
+                    if (!item || !item.title || !item.id) return null;
+
+                    if (item.navlabel && !isIconOnly) {
+                        return <NavGroup title={item.title} key={item.id} />;
                     }
+
+                    return (
+                        <NavItem
+                            item={item}
+                            key={item.id}
+                            pathDirect={pathname}
+                            onClick={handleClick}
+                            hideMenu={isIconOnly}
+                        />
+                    );
                 })}
             </List>
         </Box>

@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { Box } from "@mui/material";
 import TarsilSidebar from "./sidebar/TarsilSidebar";
 import Header from "./Header";
+import { useSidebarMode, SidebarMode } from "@/components/sidebar/useSidebarMode";
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -12,20 +13,27 @@ interface LayoutProps {
 }
 
 const sidebarWidth = 270;
+const iconOnlyWidth = 70;
 
 const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
     const pathname = usePathname();
-
+    const sidebarMode: SidebarMode = useSidebarMode();
     const [isSidebarOpen, setSidebarOpen] = useState(true);
     const [isHomePage, setIsHomePage] = useState(false);
 
     useEffect(() => {
         const homePath = pathname === "/" || pathname === "/home";
         setIsHomePage(homePath);
-        if (!homePath) {
+
+        if (homePath) {
+            setSidebarOpen(false);
+            return;
+        }
+
+        if (sidebarMode === "full" || sidebarMode === "iconOnly") {
             setSidebarOpen(true);
         }
-    }, [pathname]);
+    }, [pathname, sidebarMode]);
 
     const toggleSidebar = () => {
         setSidebarOpen((prev) => !prev);
@@ -35,12 +43,27 @@ const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
         setSidebarOpen(false);
     };
 
+    const effectiveSidebarMode: SidebarMode = (() => {
+        if (sidebarMode === "drawerFullScreen") return "drawerFullScreen";
+        if (!isSidebarOpen) return "iconOnly";
+        return "full";
+    })();
+
+
+    const computedSidebarWidth =
+        effectiveSidebarMode === "full"
+            ? sidebarWidth
+            : effectiveSidebarMode === "iconOnly"
+            ? iconOnlyWidth
+            : 0;
+
     return (
         <Box sx={{ display: "flex", minHeight: "100vh" }}>
-            {!isHomePage && (
+            {/* Persistent sidebar for large/tablet screens */}
+            {!isHomePage && sidebarMode !== "drawerFullScreen" && (
                 <Box
                     sx={{
-                        width: isSidebarOpen ? `${sidebarWidth}px` : "0px",
+                        width: `${computedSidebarWidth}px`,
                         flexShrink: 0,
                         transition: "width 0.3s ease",
                         overflow: "hidden",
@@ -57,16 +80,28 @@ const Layout: React.FC<LayoutProps> = ({ children, sessionId }) => {
                         isSidebarOpen={isSidebarOpen}
                         onSidebarClose={handleSidebarClose}
                         sessionId={sessionId}
+                        sidebarMode={effectiveSidebarMode} 
                     />
                 </Box>
             )}
 
+            {/* Drawer-only sidebar for mobile */}
+            {!isHomePage && sidebarMode === "drawerFullScreen" && (
+                <TarsilSidebar
+                    isSidebarOpen={isSidebarOpen}
+                    onSidebarClose={handleSidebarClose}
+                    sessionId={sessionId}
+                    sidebarMode={sidebarMode}
+                />
+            )}
+
+            {/* Main content */}
             <Box
                 component="main"
                 sx={{
                     ml:
-                        !isHomePage && isSidebarOpen
-                            ? `${sidebarWidth}px`
+                        !isHomePage && sidebarMode !== "drawerFullScreen"
+                            ? `${computedSidebarWidth}px`
                             : "0px",
                     flexGrow: 1,
                     width: "100%",

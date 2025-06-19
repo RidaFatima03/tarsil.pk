@@ -1,17 +1,41 @@
 import { uniqueId } from "lodash";
 import { Rights } from "@/types/rights";
 
-interface MenuItem {
+import {
+    IconLayoutDashboard,
+    IconMap2,
+    IconBulb,
+    IconReportAnalytics,
+    IconReceipt2,
+    IconAdjustments,
+    IconSettings,
+    IconFileText,
+    IconPoint,
+} from "@tabler/icons-react";
+
+const iconMap: Record<string, React.ElementType> = {
+    Dashboard: IconLayoutDashboard,
+    Trackboard: IconMap2,
+    Adjustment: IconAdjustments,
+    Administration: IconSettings,
+    Operations: IconFileText,
+    Finances: IconReceipt2,
+    Reports: IconReportAnalytics,
+    "Training Videos": IconBulb,
+};
+
+export interface MenuItem {
     navlabel?: boolean;
     id: string;
     title: string;
     href?: string;
     pages?: MenuItem[];
+    icon?: React.ElementType;
 }
 
 export async function filterRights(
     sessionId: string,
-    neededRights: Rights[],
+    neededRights: Rights[]
 ): Promise<Set<Rights>> {
     try {
         const response = await fetch("/api/rights/filter", {
@@ -35,10 +59,8 @@ export async function filterRights(
     }
 }
 
-export async function buildMenu(sessionId: string) {
-    if (!sessionId) {
-        return [];
-    }
+export async function buildMenu(sessionId: string): Promise<MenuItem[]> {
+    if (!sessionId) return [];
 
     const neededRights: Rights[] = [
         Rights.ViewDashboard,
@@ -84,9 +106,16 @@ export async function buildMenu(sessionId: string) {
     ];
 
     const rightsSet = await filterRights(sessionId, neededRights);
-
     const menuItems: MenuItem[] = [];
 
+    const makeItem = (title: string, href: string): MenuItem => ({
+        id: uniqueId(),
+        title,
+        href,
+        icon: iconMap[title] || IconPoint,
+    });
+
+    // Overview Group
     if (
         rightsSet.has(Rights.ViewDashboard) ||
         rightsSet.has(Rights.ViewTrackboard)
@@ -99,21 +128,14 @@ export async function buildMenu(sessionId: string) {
     }
 
     if (rightsSet.has(Rights.ViewDashboard)) {
-        menuItems.push({
-            id: uniqueId(),
-            title: "Dashboard",
-            href: "/dashboard",
-        });
+        menuItems.push(makeItem("Dashboard", "/dashboard"));
     }
 
     if (rightsSet.has(Rights.ViewTrackboard)) {
-        menuItems.push({
-            id: uniqueId(),
-            title: "Trackboard",
-            href: "/trackboard",
-        });
+        menuItems.push(makeItem("Trackboard", "/trackboard"));
     }
 
+    // Management Group
     menuItems.push({
         navlabel: true,
         id: uniqueId(),
@@ -123,66 +145,34 @@ export async function buildMenu(sessionId: string) {
     const adminPages: MenuItem[] = [];
 
     if (rightsSet.has(Rights.ManageZones)) {
-        adminPages.push({
-            id: uniqueId(),
-            title: "Zones",
-            href: "/zones",
-        });
+        adminPages.push(makeItem("Zones", "/zones"));
     }
 
     if (
         rightsSet.has(Rights.ManageCustomers) &&
         rightsSet.has(Rights.ManageVendors)
     ) {
-        adminPages.push({
-            id: uniqueId(),
-            title: "Customers/Vendors",
-            href: "/parties",
-        });
+        adminPages.push(makeItem("Customers/Vendors", "/parties"));
     } else if (rightsSet.has(Rights.ManageCustomers)) {
-        adminPages.push({
-            id: uniqueId(),
-            title: "Customers",
-            href: "/parties",
-        });
+        adminPages.push(makeItem("Customers", "/parties"));
     } else if (rightsSet.has(Rights.ManageVendors)) {
-        adminPages.push({
-            id: uniqueId(),
-            title: "Vendors",
-            href: "/parties",
-        });
+        adminPages.push(makeItem("Vendors", "/parties"));
     }
 
     if (rightsSet.has(Rights.ManageItems)) {
-        adminPages.push({
-            id: uniqueId(),
-            title: "Items",
-            href: "/items",
-        });
+        adminPages.push(makeItem("Items", "/items"));
     }
 
     if (rightsSet.has(Rights.ManageRoles)) {
-        adminPages.push({
-            id: uniqueId(),
-            title: "Roles",
-            href: "/roles",
-        });
+        adminPages.push(makeItem("Roles", "/roles"));
     }
 
     if (rightsSet.has(Rights.ManageUsers)) {
-        adminPages.push({
-            id: uniqueId(),
-            title: "Users (Staff)",
-            href: "/users",
-        });
+        adminPages.push(makeItem("Users (Staff)", "/users"));
     }
 
     if (rightsSet.has(Rights.ManageChartOfAccounts)) {
-        adminPages.push({
-            id: uniqueId(),
-            title: "Chart of Accounts",
-            href: "/chartofaccts",
-        });
+        adminPages.push(makeItem("Chart of Accounts", "/chartofaccts"));
     }
 
     if (adminPages.length > 0) {
@@ -190,11 +180,12 @@ export async function buildMenu(sessionId: string) {
             id: uniqueId(),
             title: "Administration",
             pages: adminPages,
+            icon: iconMap["Administration"] || IconPoint,
         });
     }
 
+    // Operations
     const operPages: MenuItem[] = [];
-
     const ops: [Rights, string, string][] = [
         [Rights.AddSaleDocument, "Sale", "/sale"],
         [Rights.AddSaleOrderDocument, "Sale Order", "/saleorder"],
@@ -214,12 +205,8 @@ export async function buildMenu(sessionId: string) {
     ];
 
     for (const [right, title, href] of ops) {
-        if (rightsSet.has(right as Rights)) {
-            operPages.push({
-                id: uniqueId(),
-                title,
-                href,
-            });
+        if (rightsSet.has(right)) {
+            operPages.push(makeItem(title, href));
         }
     }
 
@@ -228,53 +215,27 @@ export async function buildMenu(sessionId: string) {
             id: uniqueId(),
             title: "Operations",
             pages: operPages,
+            icon: iconMap["Operations"] || IconPoint,
         });
     }
 
+    // Finances
     const finPages: MenuItem[] = [];
 
     if (rightsSet.has(Rights.AddVoucher)) {
-        finPages.push({
-            id: uniqueId(),
-            title: "Cash Payment Voucher",
-            href: "/cpv",
-        });
-        finPages.push({
-            id: uniqueId(),
-            title: "Bank Payment Voucher",
-            href: "/bpv",
-        });
-        finPages.push({
-            id: uniqueId(),
-            title: "Cash Receipt Voucher",
-            href: "/crv",
-        });
-        finPages.push({
-            id: uniqueId(),
-            title: "Bank Receipt Voucher",
-            href: "/brv",
-        });
-        finPages.push({
-            id: uniqueId(),
-            title: "Journal Voucher (JV)",
-            href: "/jv",
-        });
+        finPages.push(makeItem("Cash Payment Voucher", "/cpv"));
+        finPages.push(makeItem("Bank Payment Voucher", "/bpv"));
+        finPages.push(makeItem("Cash Receipt Voucher", "/crv"));
+        finPages.push(makeItem("Bank Receipt Voucher", "/brv"));
+        finPages.push(makeItem("Journal Voucher (JV)", "/jv"));
     }
 
     if (rightsSet.has(Rights.AddDebitNote)) {
-        finPages.push({
-            id: uniqueId(),
-            title: "Debit Note",
-            href: "/dnv",
-        });
+        finPages.push(makeItem("Debit Note", "/dnv"));
     }
 
     if (rightsSet.has(Rights.AddCreditNote)) {
-        finPages.push({
-            id: uniqueId(),
-            title: "Credit Note",
-            href: "/cnv",
-        });
+        finPages.push(makeItem("Credit Note", "/cnv"));
     }
 
     if (finPages.length > 0) {
@@ -282,9 +243,11 @@ export async function buildMenu(sessionId: string) {
             id: uniqueId(),
             title: "Finances",
             pages: finPages,
+            icon: iconMap["Finances"] || IconPoint,
         });
     }
 
+    // Reports
     if (
         [
             Rights.ViewSaleReport,
@@ -300,35 +263,25 @@ export async function buildMenu(sessionId: string) {
             Rights.ViewGeneralLedgerReport,
         ].some((r) => rightsSet.has(r))
     ) {
-        menuItems.push({
-            id: uniqueId(),
-            title: "Reports",
-            href: "/reports",
-        });
+        menuItems.push(makeItem("Reports", "/reports"));
     }
 
+    // Communication
     if (
         rightsSet.has(Rights.SendMessage) ||
         rightsSet.has(Rights.SendWhatsAppMessage)
     ) {
-        menuItems.push({
-            id: uniqueId(),
-            title: "Communication",
-            href: "/communication",
-        });
+        menuItems.push(makeItem("Communication", "/communication"));
     }
 
+    // Training
     menuItems.push({
         navlabel: true,
         id: uniqueId(),
         title: "Training",
     });
 
-    menuItems.push({
-        id: uniqueId(),
-        title: "Training Videos",
-        href: "/training",
-    });
+    menuItems.push(makeItem("Training Videos", "/training"));
 
     return menuItems;
 }

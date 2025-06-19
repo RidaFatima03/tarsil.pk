@@ -1,91 +1,122 @@
 import React from "react";
-import { Box, Drawer, Typography } from "@mui/material";
+import { Box, Drawer, Typography, IconButton, Tooltip } from "@mui/material";
 import SidebarItems from "./SidebarItems";
 import tarsilIcon from "/public/tarsil-icon.ico";
 import Image from "next/image";
 import SidebarProfile from "./SidebarProfile";
+import CloseIcon from "@mui/icons-material/Close";
+
+export type SidebarMode = "full" | "iconOnly" | "drawerFullScreen";
 
 interface TarsilSidebarProps {
     isSidebarOpen: boolean;
     onSidebarClose: (event?: React.MouseEvent<HTMLElement>) => void;
     sessionId?: string;
+    sidebarMode: SidebarMode;
 }
 
 const TarsilSidebar = ({
     isSidebarOpen,
     onSidebarClose,
     sessionId,
+    sidebarMode,
 }: TarsilSidebarProps) => {
-    const sidebarWidth = "270px";
+    const isIconOnly = sidebarMode === "iconOnly";
+    const sidebarWidth = sidebarMode === "full" ? 270 : isIconOnly ? 70 : "100vw";
 
     const handleDrawerClose = () => {
         onSidebarClose();
     };
 
     return (
-        <Box
-            sx={{
-                width: isSidebarOpen ? sidebarWidth : "0",
-                flexShrink: 0,
-                transition: "width 0.3s ease",
+        <Drawer
+            anchor="left"
+            open={isSidebarOpen}
+            onClose={handleDrawerClose}
+            variant={sidebarMode === "drawerFullScreen" ? "temporary" : "persistent"}
+            PaperProps={{
+                sx: {
+                    boxSizing: "border-box",
+                    width: sidebarWidth,
+                    overflow: "visible",
+                    borderRight: (theme) =>
+                        `1px solid ${theme.palette.divider}`,
+                },
             }}
         >
-            <Drawer
-                anchor="left"
-                open={isSidebarOpen}
-                onClose={handleDrawerClose}
-                variant="persistent"
-                PaperProps={{
-                    sx: {
-                        boxSizing: "border-box",
-                        width: sidebarWidth,
-                        borderRight: (theme) =>
-                            `1px solid ${theme.palette.divider}`,
-                    },
+            <Box
+                sx={{
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    overflow: "visible",
                 }}
             >
+                {/* Logo Area */}
                 <Box
                     sx={{
-                        height: "100%",
                         display: "flex",
-                        flexDirection: "column",
-                        overflow: "hidden",
+                        alignItems: "center",
+                        px: isIconOnly ? 0 : 2,
+                        pt: 2,
+                        pb: 1,
+                        gap: isIconOnly ? 0 : 2,
+                        backgroundColor: "white",
+                        justifyContent: isIconOnly ? "center" : "flex-start",
                     }}
                 >
-                    <Box
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            px: 2,
-                            pt: 2,
-                            pb: 1,
-                            gap: 2,
-                            backgroundColor: "white",
-                        }}
-                    >
-                        <Image
-                            src={tarsilIcon}
-                            alt="Tarsil Logo"
-                            width={70}
-                            height={70}
-                        />
+                    <Image
+                        src={tarsilIcon}
+                        alt="Tarsil Logo"
+                        width={isIconOnly ? 36 : 70}
+                        height={isIconOnly ? 36 : 70}
+                        style={{ borderRadius: "8px" }}
+                    />
+                    {!isIconOnly && (
                         <Typography
                             variant="h2"
-                            sx={{ fontWeight: "bold", color: "primary.main" }}
+                            sx={{
+                                fontWeight: "bold",
+                                color: "primary.main",
+                                fontSize: "1.5rem",
+                            }}
                         >
                             Tarsil.pk
                         </Typography>
-                    </Box>
-                    <Box sx={{ flex: 1, overflow: "auto" }}>
-                        <SidebarItems
-                            toggleMobileSidebar={onSidebarClose}
-                            sessionId={sessionId}
-                        />
-                    </Box>
-                    <SidebarProfile />
+                    )}
                 </Box>
-            </Drawer>
-        </Box>
+
+                {/* Close button for mobile */}
+                {sidebarMode === "drawerFullScreen" && (
+                    <Box
+                        sx={{
+                            position: "absolute",
+                            top: 8,
+                            right: 8,
+                            zIndex: 1301,
+                        }}
+                    >
+                        <Tooltip title="Close Sidebar" placement="bottom" arrow>
+                            <IconButton onClick={handleDrawerClose} size="small">
+                                <CloseIcon />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                )}
+
+                {/* Sidebar Menu */}
+                <Box sx={{ flex: 1, overflow: "visible" }}>
+                    <SidebarItems
+                        toggleMobileSidebar={onSidebarClose}
+                        sessionId={sessionId}
+                        isIconOnly={isIconOnly}
+                    />
+                </Box>
+
+                {/* Footer/Profile */}
+                <SidebarProfile isIconOnly={isIconOnly} />
+            </Box>
+        </Drawer>
     );
 };
 
