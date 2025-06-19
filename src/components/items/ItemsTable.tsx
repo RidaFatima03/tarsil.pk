@@ -228,10 +228,18 @@ const ItemsTable: React.FC<ItemsTableProps> = ({ rights }) => {
                 actions={true}
                 bulkActions={true}
                 search={true}
+                onAddItemClick={handleAddModalOpen}
                 renderToolbarLeft={() => (
                     <Button
                         variant="contained"
+                        size="small"
                         color="primary"
+                        sx={{
+                            backgroundColor: "#007bff",
+                            "&:hover": { backgroundColor: "#0069d9" },
+                            textTransform: "none",
+                            minWidth: 85,
+                        }}
                         onClick={handleAddModalOpen}
                     >
                         Add Item
