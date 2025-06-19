@@ -4,6 +4,10 @@ import React, { useState, useEffect, useCallback } from "react";
 import DataTable from "../DataTable";
 import apiService from "@/lib/api-service";
 import { Button } from "@mui/material";
+import { Rights } from "@/types/rights";
+import AddItemModal, { ItemFormData } from "./AddItemModal";
+import EditItemModal from "./EditItemModal";
+import ConfirmDialog from "../ConfirmDialog";
 
 interface Item {
     itemId: number;
@@ -29,9 +33,19 @@ interface ApiResponse {
     };
 }
 
+interface DeleteApiResponse {
+    status: string;
+    statusCode: number;
+    data: string;
+}
+
 type SortOrder = "asc" | "desc";
 
-const ItemsTable: React.FC = () => {
+interface ItemsTableProps {
+    rights: Set<Rights>;
+}
+
+const ItemsTable: React.FC<ItemsTableProps> = ({ rights }) => {
     const [items, setItems] = useState<Item[]>([]);
     const [loading, setLoading] = useState(true);
     const [totalRecords, setTotalRecords] = useState(0);
@@ -40,6 +54,14 @@ const ItemsTable: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [sortField, setSortField] = useState("itemId");
     const [sortDirection, setSortDirection] = useState<SortOrder>("asc");
+    const [addModalOpen, setAddModalOpen] = useState(false);
+    const [editModalOpen, setEditModalOpen] = useState(false);
+    const [editingItemId, setEditingItemId] = useState<number>(0);
+    const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+    const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false);
+    const [itemToDelete, setItemToDelete] = useState<Item | null>(null);
+    const [itemsToDelete, setItemsToDelete] = useState<Item[]>([]);
+    const [clearTableSelection, setClearTableSelection] = useState(false);
 
     const columns = [
         { field: "itemId", headerName: "ID" },
@@ -102,42 +124,95 @@ const ItemsTable: React.FC = () => {
     };
 
     const handleEdit = (item: Item) => {
-        console.log("Edit item:", item);
+        setEditingItemId(item.itemId);
+        setEditModalOpen(true);
     };
 
     const handleDelete = async (item: Item) => {
-        if (
-            window.confirm(
-                `Are you sure you want to delete "${item.itemName}"?`,
-            )
-        ) {
-            try {
-                console.log("Delete item:", item.itemId);
+        setItemToDelete(item);
+        setDeleteConfirmOpen(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!itemToDelete) return;
+
+        try {
+            const result = await apiService.delete<DeleteApiResponse>(
+                `/item/deleteitem/${itemToDelete.itemId}`,
+            );
+
+            if (result.status === "Success") {
+                console.log("Item deleted successfully");
                 fetchItems();
-            } catch (error) {
-                console.error("Error deleting item:", error);
+            } else {
+                console.error("Failed to delete item:", result);
+                alert(
+                    `Failed to delete item: ${result.data || "Unknown error"}`,
+                );
             }
+        } catch (error) {
+            console.error("Error deleting item:", error);
+            alert("An error occurred while deleting the item");
+        } finally {
+            setDeleteConfirmOpen(false);
+            setItemToDelete(null);
         }
     };
 
-    const handleBulkDelete = async (selectedIndices: number[]) => {
+    const handleBulkDelete = (selectedIndices: number[]) => {
         const selectedItems = selectedIndices.map((index) => items[index]);
+        setItemsToDelete(selectedItems);
+        setBulkDeleteConfirmOpen(true);
+    };
 
-        if (
-            window.confirm(
-                `Are you sure you want to delete ${selectedItems.length} items?`,
-            )
-        ) {
-            try {
-                console.log(
-                    "Bulk delete items:",
-                    selectedItems.map((item) => item.itemId),
+    const handleConfirmBulkDelete = async () => {
+        try {
+            const deletePromises = itemsToDelete.map((item) =>
+                apiService.delete(`/item/deleteitem/${item.itemId}`),
+            );
+
+            const results = await Promise.allSettled(deletePromises);
+
+            const successful = results.filter(
+                (result) => result.status === "fulfilled",
+            );
+            const failed = results.filter(
+                (result) => result.status === "rejected",
+            );
+
+            if (failed.length > 0) {
+                console.log("Some deletions failed:", failed);
+                alert(
+                    `${successful.length} items deleted, ${failed.length} failed`,
                 );
-                fetchItems();
-            } catch (error) {
-                console.error("Error bulk deleting items:", error);
+            } else {
+                console.log("All items deleted successfully");
             }
+
+            fetchItems();
+            setClearTableSelection(true);
+            setTimeout(() => setClearTableSelection(false), 100);
+        } catch (error) {
+            console.error("Error bulk deleting items:", error);
+            alert("An error occurred while deleting the items");
+        } finally {
+            setBulkDeleteConfirmOpen(false);
+            setItemsToDelete([]);
         }
+    };
+
+    const handleAddModalOpen = (): void => {
+        setAddModalOpen(true);
+    };
+
+    const handleAddModalClose = (): void => {
+        setAddModalOpen(false);
+    };
+
+    const handleItemAdded = (item: ItemFormData): void => {
+        console.log("New item created:", item);
+        fetchItems();
+        setAddModalOpen(false);
     };
 
     if (loading) {
@@ -157,7 +232,7 @@ const ItemsTable: React.FC = () => {
                     <Button
                         variant="contained"
                         color="primary"
-                        onClick={() => console.log("Add clicked")}
+                        onClick={handleAddModalOpen}
                     >
                         Add Item
                     </Button>
@@ -173,6 +248,56 @@ const ItemsTable: React.FC = () => {
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onBulkDelete={handleBulkDelete}
+                clearSelection={clearTableSelection}
+            />
+            <AddItemModal
+                open={addModalOpen}
+                onClose={handleAddModalClose}
+                onSuccess={handleItemAdded}
+                rights={rights}
+            />
+            <EditItemModal
+                open={editModalOpen}
+                onClose={() => {
+                    setEditModalOpen(false);
+                    setEditingItemId(0);
+                }}
+                onSuccess={(item: ItemFormData) => {
+                    console.log("Item updated:", item);
+                    fetchItems();
+                    setEditModalOpen(false);
+                    setEditingItemId(0);
+                }}
+                rights={rights}
+                itemId={editingItemId}
+            />
+
+            <ConfirmDialog
+                open={deleteConfirmOpen}
+                title="Delete Item"
+                message={`Are you sure you want to delete "${itemToDelete?.itemName}"? This action cannot be undone.`}
+                confirmText="Delete"
+                cancelText="Cancel"
+                severity="error"
+                onConfirm={handleConfirmDelete}
+                onCancel={() => {
+                    setDeleteConfirmOpen(false);
+                    setItemToDelete(null);
+                }}
+            />
+
+            <ConfirmDialog
+                open={bulkDeleteConfirmOpen}
+                title="Delete Multiple Items"
+                message={`Are you sure you want to delete ${itemsToDelete.length} items? This action cannot be undone.`}
+                confirmText="Delete All"
+                cancelText="Cancel"
+                severity="error"
+                onConfirm={handleConfirmBulkDelete}
+                onCancel={() => {
+                    setBulkDeleteConfirmOpen(false);
+                    setItemsToDelete([]);
+                }}
             />
         </div>
     );

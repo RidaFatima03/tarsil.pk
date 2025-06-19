@@ -21,6 +21,7 @@ async function handleRequest(
         const { searchParams } = new URL(request.url);
         const queryString = searchParams.toString();
         const fullUrl = `https://api.tarsil.pk/api/${path}${queryString ? `?${queryString}` : ""}`;
+        console.log(fullUrl);
 
         const requestOptions: RequestInit = {
             method,

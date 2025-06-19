@@ -35,5 +35,5 @@ export default async function Items() {
         redirect("/access-denied");
     }
 
-    return <ItemsTable />;
+    return <ItemsTable rights={itemsRights} />;
 }

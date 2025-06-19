@@ -52,10 +52,11 @@ interface DataTableProps {
     rowsPerPage?: number;
     onPageChange?: (page: number, rowsPerPage: number) => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onEdit?: (row: any, index: number) => void;
+    onEdit?: (row: any) => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onDelete?: (row: any, index: number) => void;
+    onDelete?: (row: any) => void;
     onBulkDelete?: (selectedIndices: number[]) => void;
+    clearSelection?: boolean;
 }
 
 const DataTable: React.FC<DataTableProps> = ({
@@ -77,6 +78,7 @@ const DataTable: React.FC<DataTableProps> = ({
     onEdit,
     onDelete,
     onBulkDelete,
+    clearSelection,
 }) => {
     const [selected, setSelected] = useState<number[]>([]);
     const [searchTerm, setSearchTerm] = useState<string>("");
@@ -89,6 +91,12 @@ const DataTable: React.FC<DataTableProps> = ({
             setSortConfig(currentSort);
         }
     }, [currentSort]);
+
+    useEffect(() => {
+        if (clearSelection) {
+            setSelected([]);
+        }
+    }, [clearSelection]);
 
     const handleSelectAll = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.checked) {
@@ -195,7 +203,6 @@ const DataTable: React.FC<DataTableProps> = ({
                                 startIcon={<IconTrash size={16} />}
                                 onClick={() => {
                                     onBulkDelete?.(selected);
-                                    setSelected([]);
                                 }}
                                 sx={{ whiteSpace: "nowrap" }}
                             >
@@ -360,16 +367,14 @@ const DataTable: React.FC<DataTableProps> = ({
                                         <IconButton
                                             color="primary"
                                             size="small"
-                                            onClick={() => onEdit?.(row, index)}
+                                            onClick={() => onEdit?.(row)}
                                         >
                                             <IconEdit size={16} />
                                         </IconButton>
                                         <IconButton
                                             color="error"
                                             size="small"
-                                            onClick={() =>
-                                                onDelete?.(row, index)
-                                            }
+                                            onClick={() => onDelete?.(row)}
                                         >
                                             <IconTrash size={16} />
                                         </IconButton>
