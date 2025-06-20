@@ -135,7 +135,7 @@ interface GetApiResponse {
 const buildItemPayload = (
     formData: ItemFormData,
     rights: Set<Rights>,
-    itemId: number
+    itemId: number,
 ): ItemPayload => {
     const payload: ItemPayload = {
         itemId: itemId,
@@ -207,7 +207,7 @@ const EditItemModal: React.FC<EditItemModalProps> = ({
             setLoading(true);
             try {
                 const response = await apiService.get<GetApiResponse>(
-                    `/item/getitembyid/${itemId}`
+                    `/item/getitembyid/${itemId}`,
                 );
 
                 if (response.status === "Success") {

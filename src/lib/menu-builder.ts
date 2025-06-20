@@ -1,9 +1,5 @@
 import { filterUserRights } from "./rights";
-import {
-    menuConfig,
-    menuGroups,
-    type MenuItemConfig,
-} from "./menu-config";
+import { menuConfig, menuGroups, type MenuItemConfig } from "./menu-config";
 import { Rights } from "@/types/rights";
 
 export interface MenuItem {

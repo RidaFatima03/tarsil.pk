@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
     ListItemIcon,
     ListItem,
@@ -50,7 +50,9 @@ const NavItem = ({
     hideMenu = false,
 }: ItemType) => {
     const [open, setOpen] = useState(false);
-    const [popoverAnchor, setPopoverAnchor] = useState<HTMLElement | null>(null);
+    const [popoverAnchor, setPopoverAnchor] = useState<HTMLElement | null>(
+        null,
+    );
     const hasPages = Boolean(item.pages && item.pages.length > 0);
     const hasHref = Boolean(item.href);
 
@@ -90,7 +92,7 @@ const NavItem = ({
                     },
                 },
             },
-        })
+        }),
     );
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -109,7 +111,7 @@ const NavItem = ({
                     y: rect.top,
                     toJSON: () => {},
                 }),
-                nodeType: 1, 
+                nodeType: 1,
             };
 
             setPopoverAnchor(virtualElement as unknown as HTMLElement);
@@ -171,13 +173,12 @@ const NavItem = ({
                         pr: 0,
                         display: "flex",
                         alignItems: "flex-start",
-                        pt: "2px", 
+                        pt: "2px",
                     }}
                 >
                     <IconChevronRight size={16} />
                 </Box>
             )}
-
         </>
     );
 
@@ -235,52 +236,51 @@ const NavItem = ({
             {/* Popover for icon-only mode */}
             {hideMenu && hasPages && (
                 <Popover
-    open={Boolean(popoverAnchor)}
-    anchorEl={popoverAnchor}
-    onClose={() => setPopoverAnchor(null)}
-    anchorOrigin={{
-        vertical: 'top',
-        horizontal: 'right',
-    }}
-    transformOrigin={{
-        vertical: 'top',
-        horizontal: 'left',
-    }}
-    PaperProps={{
-        sx: {
-            borderRadius: 2,
-            minWidth: 160,
-            maxHeight: '60vh', 
-            overflowY: 'auto',  
-            boxShadow: 3,
-            ml: 7,
-        },
-    }}
-    disablePortal
->
-    <List disablePadding>
-        {item.pages?.map((subItem) => (
-            <ListItemButton
-                key={subItem.id}
-                component={Link}
-                href={subItem.href ?? "#"}
-                sx={{ px: 2, py: 1 }}
-                onClick={(e) => {
-                    if (subItem.onClick) subItem.onClick(e);
-                    setPopoverAnchor(null);
-                }}
-            >
-                <ListItemText
-                    primary={subItem.title}
-                    primaryTypographyProps={{
-                        fontSize: "0.9rem",
+                    open={Boolean(popoverAnchor)}
+                    anchorEl={popoverAnchor}
+                    onClose={() => setPopoverAnchor(null)}
+                    anchorOrigin={{
+                        vertical: "top",
+                        horizontal: "right",
                     }}
-                />
-            </ListItemButton>
-        ))}
-    </List>
-</Popover>
-
+                    transformOrigin={{
+                        vertical: "top",
+                        horizontal: "left",
+                    }}
+                    PaperProps={{
+                        sx: {
+                            borderRadius: 2,
+                            minWidth: 160,
+                            maxHeight: "60vh",
+                            overflowY: "auto",
+                            boxShadow: 3,
+                            ml: 7,
+                        },
+                    }}
+                    disablePortal
+                >
+                    <List disablePadding>
+                        {item.pages?.map((subItem) => (
+                            <ListItemButton
+                                key={subItem.id}
+                                component={Link}
+                                href={subItem.href ?? "#"}
+                                sx={{ px: 2, py: 1 }}
+                                onClick={(e) => {
+                                    if (subItem.onClick) subItem.onClick(e);
+                                    setPopoverAnchor(null);
+                                }}
+                            >
+                                <ListItemText
+                                    primary={subItem.title}
+                                    primaryTypographyProps={{
+                                        fontSize: "0.9rem",
+                                    }}
+                                />
+                            </ListItemButton>
+                        ))}
+                    </List>
+                </Popover>
             )}
         </>
     );

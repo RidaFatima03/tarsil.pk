@@ -23,13 +23,6 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
     const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!profileImageUrl) return;
-        return () => {
-            URL.revokeObjectURL(profileImageUrl);
-        };
-    }, [profileImageUrl]);
-
-    useEffect(() => {
         const fetchProfileData = async () => {
             try {
                 const userRes = await apiService.get<
@@ -57,7 +50,7 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
 
             try {
                 const imageBlob = await apiService.getBlob(
-                    "/person/getimage/true"
+                    "/person/getimage/true",
                 );
                 const imageUrl = URL.createObjectURL(imageBlob);
                 setProfileImageUrl(imageUrl);

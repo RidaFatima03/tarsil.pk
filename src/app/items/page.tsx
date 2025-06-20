@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { filterUserRights } from "@/lib/rights";
 import ItemsTable from "@/components/items/ItemsTable";
+import { Box } from "@mui/material";
 
 export default async function Items() {
     const cookieStore = await cookies();
@@ -35,5 +36,9 @@ export default async function Items() {
         redirect("/access-denied");
     }
 
-    return <ItemsTable rights={itemsRights} />;
+    return (
+        <Box p={2}>
+            <ItemsTable rights={itemsRights} />
+        </Box>
+    );
 }

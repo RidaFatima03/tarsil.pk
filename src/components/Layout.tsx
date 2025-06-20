@@ -40,23 +40,32 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
     useEffect(() => {
         if (!isHydrated) return;
 
-        const homePath = pathname === "/" || pathname === "/home";
-        setIsHomePage(homePath);
-
-        if (homePath) {
-            setSidebarOpen(false);
-            return;
-        }
-
         if (sidebarMode === "drawerFullScreen") {
             setSidebarOpen(false);
             return;
         }
 
-        if (sidebarMode === "full" || sidebarMode === "iconOnly") {
+        if (sidebarMode === "full") {
             setSidebarOpen(true);
         }
-    }, [pathname, sidebarMode, isHydrated]);
+    }, [sidebarMode, isHydrated]);
+
+    useEffect(() => {
+        if (!isHydrated) return;
+
+        const homePath = pathname === "/" || pathname === "/home";
+
+        // Only update if the value actually changes
+        setIsHomePage((prev) => {
+            if (prev !== homePath) {
+                if (homePath) {
+                    setSidebarOpen(false);
+                }
+                return homePath;
+            }
+            return prev;
+        });
+    }, [pathname, isHydrated]);
 
     const toggleSidebar = () => {
         setSidebarOpen((prev) => !prev);
@@ -80,8 +89,8 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
         effectiveSidebarMode === "full"
             ? sidebarWidth
             : effectiveSidebarMode === "iconOnly"
-            ? iconOnlyWidth
-            : 0;
+              ? iconOnlyWidth
+              : 0;
 
     return (
         <Box sx={{ display: "flex", minHeight: "100vh" }}>

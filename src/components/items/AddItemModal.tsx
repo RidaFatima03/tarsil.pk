@@ -97,7 +97,7 @@ interface ItemPayload {
 
 const buildItemPayload = (
     formData: ItemFormData,
-    rights: Set<Rights>
+    rights: Set<Rights>,
 ): ItemPayload => {
     const payload: ItemPayload = {
         itemId: 0,

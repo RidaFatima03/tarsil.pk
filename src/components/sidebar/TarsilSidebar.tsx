@@ -31,10 +31,10 @@ const TarsilSidebar = ({
         sidebarMode === "full"
             ? 270
             : sidebarMode === "drawerTablet"
-            ? 270 // Add this line
-            : isIconOnly
-            ? 70
-            : "100vw";
+              ? 270 // Add this line
+              : isIconOnly
+                ? 70
+                : "100vw";
 
     const handleDrawerClose = () => {
         onSidebarClose();
