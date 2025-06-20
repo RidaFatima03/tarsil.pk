@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
     ListItemIcon,
     ListItem,
@@ -11,9 +11,15 @@ import {
     Collapse,
     Tooltip,
     Box,
+    Popover,
 } from "@mui/material";
 import Link from "next/link";
-import { IconPoint, IconChevronDown, IconChevronUp } from "@tabler/icons-react";
+import {
+    IconPoint,
+    IconChevronDown,
+    IconChevronUp,
+    IconChevronRight,
+} from "@tabler/icons-react";
 
 type NavItem = {
     id?: string;
@@ -43,7 +49,8 @@ const NavItem = ({
     onClick,
     hideMenu = false,
 }: ItemType) => {
-    const [open, setOpen] = useState<boolean>(false);
+    const [open, setOpen] = useState(false);
+    const [popoverAnchor, setPopoverAnchor] = useState<HTMLElement | null>(null);
     const hasPages = Boolean(item.pages && item.pages.length > 0);
     const hasHref = Boolean(item.href);
 
@@ -87,7 +94,26 @@ const NavItem = ({
     );
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-        if (hasPages) {
+        if (hideMenu && hasPages) {
+            const rect = event.currentTarget.getBoundingClientRect();
+
+            const virtualElement = {
+                getBoundingClientRect: () => ({
+                    width: 0,
+                    height: 0,
+                    top: rect.top,
+                    bottom: rect.bottom,
+                    left: rect.left,
+                    right: rect.right,
+                    x: rect.right,
+                    y: rect.top,
+                    toJSON: () => {},
+                }),
+                nodeType: 1, 
+            };
+
+            setPopoverAnchor(virtualElement as unknown as HTMLElement);
+        } else if (hasPages) {
             setOpen(!open);
         } else if (onClick) {
             onClick(event);
@@ -137,45 +163,43 @@ const NavItem = ({
                     {open ? <IconChevronUp /> : <IconChevronDown />}
                 </ListItemIcon>
             )}
+
+            {hasPages && hideMenu && (
+                <Box
+                    sx={{
+                        ml: "auto",
+                        pr: 0,
+                        display: "flex",
+                        alignItems: "flex-start",
+                        pt: "2px", 
+                    }}
+                >
+                    <IconChevronRight size={16} />
+                </Box>
+            )}
+
         </>
     );
 
-    const listItemButton =
-        hasHref && !hasPages ? (
-            <ListItemButton
-                component={Link}
-                href={item.href!}
-                disabled={item.disabled}
-                selected={pathDirect === item.href}
-                target={item.external ? "_blank" : undefined}
-                onClick={handleClick}
-                sx={{
-                    justifyContent: hideMenu ? "center" : "flex-start",
-                    px: hideMenu ? 1 : 2,
-                    minHeight: 48,
-                    display: "flex",
-                    alignItems: "center",
-                }}
-            >
-                {renderButtonContent}
-            </ListItemButton>
-        ) : (
-            <ListItemButton
-                component="div"
-                disabled={item.disabled}
-                selected={pathDirect === item.href && !hasPages}
-                onClick={handleClick}
-                sx={{
-                    justifyContent: hideMenu ? "center" : "flex-start",
-                    px: hideMenu ? 1 : 2,
-                    minHeight: 48,
-                    display: "flex",
-                    alignItems: "center",
-                }}
-            >
-                {renderButtonContent}
-            </ListItemButton>
-        );
+    const listItemButton = (
+        <ListItemButton
+            component={hasHref && !hasPages ? Link : "div"}
+            href={hasHref && !hasPages ? item.href! : undefined}
+            disabled={item.disabled}
+            selected={pathDirect === item.href && !hasPages}
+            target={item.external ? "_blank" : undefined}
+            onClick={handleClick}
+            sx={{
+                justifyContent: hideMenu ? "center" : "flex-start",
+                px: hideMenu ? 1 : 2,
+                minHeight: 48,
+                display: "flex",
+                alignItems: "center",
+            }}
+        >
+            {renderButtonContent}
+        </ListItemButton>
+    );
 
     return (
         <>
@@ -183,7 +207,7 @@ const NavItem = ({
                 <ListItemStyled>
                     {hideMenu ? (
                         <Tooltip title={item.title} placement="right" arrow>
-                            <Box sx={{ width: "100%" }}>{listItemButton}</Box>
+                            <Box>{listItemButton}</Box>
                         </Tooltip>
                     ) : (
                         listItemButton
@@ -191,7 +215,7 @@ const NavItem = ({
                 </ListItemStyled>
             </List>
 
-            {hasPages && (
+            {!hideMenu && hasPages && (
                 <Collapse in={open} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
                         {item.pages!.map((page, index) => (
@@ -206,6 +230,57 @@ const NavItem = ({
                         ))}
                     </List>
                 </Collapse>
+            )}
+
+            {/* Popover for icon-only mode */}
+            {hideMenu && hasPages && (
+                <Popover
+    open={Boolean(popoverAnchor)}
+    anchorEl={popoverAnchor}
+    onClose={() => setPopoverAnchor(null)}
+    anchorOrigin={{
+        vertical: 'top',
+        horizontal: 'right',
+    }}
+    transformOrigin={{
+        vertical: 'top',
+        horizontal: 'left',
+    }}
+    PaperProps={{
+        sx: {
+            borderRadius: 2,
+            minWidth: 160,
+            maxHeight: '60vh', 
+            overflowY: 'auto',  
+            boxShadow: 3,
+            ml: 7,
+        },
+    }}
+    disablePortal
+>
+    <List disablePadding>
+        {item.pages?.map((subItem) => (
+            <ListItemButton
+                key={subItem.id}
+                component={Link}
+                href={subItem.href ?? "#"}
+                sx={{ px: 2, py: 1 }}
+                onClick={(e) => {
+                    if (subItem.onClick) subItem.onClick(e);
+                    setPopoverAnchor(null);
+                }}
+            >
+                <ListItemText
+                    primary={subItem.title}
+                    primaryTypographyProps={{
+                        fontSize: "0.9rem",
+                    }}
+                />
+            </ListItemButton>
+        ))}
+    </List>
+</Popover>
+
             )}
         </>
     );
