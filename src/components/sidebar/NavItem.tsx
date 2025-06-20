@@ -83,7 +83,7 @@ const NavItem = ({
                     },
                 },
             },
-        }),
+        })
     );
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -95,20 +95,19 @@ const NavItem = ({
     };
 
     const IconComponent = item.icon || IconPoint;
-    const iconElement = (
-        <IconComponent size={24} color={hideMenu ? "primary" : undefined} />
-    );
+    const iconElement = <IconComponent size={24} />;
 
     const renderButtonContent = (
         <>
             <ListItemIcon
                 sx={{
-                    minWidth: "36px",
+                    minWidth: hideMenu ? "auto" : "36px",
                     color: "inherit",
                     justifyContent: "center",
                     display: "flex",
                     alignItems: "center",
                     height: 40,
+                    width: hideMenu ? "24px" : "auto",
                 }}
             >
                 {iconElement}

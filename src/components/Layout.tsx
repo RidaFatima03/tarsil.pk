@@ -10,6 +10,7 @@ import {
     useSidebarMode,
     SidebarMode,
 } from "@/components/sidebar/useSidebarMode";
+import { useMediaQuery, useTheme } from "@mui/material";
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -23,10 +24,22 @@ const iconOnlyWidth = 70;
 const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
     const pathname = usePathname();
     const sidebarMode: SidebarMode = useSidebarMode();
-    const [isSidebarOpen, setSidebarOpen] = useState(true);
+    const theme = useTheme();
+    const isTablet = useMediaQuery(theme.breakpoints.between("sm", "md"));
+
+    // Initialize with safe defaults for SSR
+    const [isSidebarOpen, setSidebarOpen] = useState(false);
     const [isHomePage, setIsHomePage] = useState(false);
+    const [isHydrated, setIsHydrated] = useState(false);
+
+    // Handle hydration
+    useEffect(() => {
+        setIsHydrated(true);
+    }, []);
 
     useEffect(() => {
+        if (!isHydrated) return;
+
         const homePath = pathname === "/" || pathname === "/home";
         setIsHomePage(homePath);
 
@@ -35,10 +48,15 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
             return;
         }
 
+        if (sidebarMode === "drawerFullScreen") {
+            setSidebarOpen(false);
+            return;
+        }
+
         if (sidebarMode === "full" || sidebarMode === "iconOnly") {
             setSidebarOpen(true);
         }
-    }, [pathname, sidebarMode]);
+    }, [pathname, sidebarMode, isHydrated]);
 
     const toggleSidebar = () => {
         setSidebarOpen((prev) => !prev);
@@ -50,7 +68,11 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
 
     const effectiveSidebarMode: SidebarMode = (() => {
         if (sidebarMode === "drawerFullScreen") return "drawerFullScreen";
-        if (!isSidebarOpen) return "iconOnly";
+        if (sidebarMode === "iconOnly" && isTablet) {
+            return isSidebarOpen ? "drawerTablet" : "iconOnly";
+        }
+        if (sidebarMode === "iconOnly") return "iconOnly";
+        if (!isSidebarOpen && sidebarMode === "full") return "iconOnly";
         return "full";
     })();
 
@@ -63,14 +85,39 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
 
     return (
         <Box sx={{ display: "flex", minHeight: "100vh" }}>
-            {/* Persistent sidebar for large/tablet screens */}
-            {!isHomePage && sidebarMode !== "drawerFullScreen" && (
+            {isHydrated &&
+                !isHomePage &&
+                sidebarMode !== "drawerFullScreen" &&
+                !isTablet && (
+                    <Box
+                        sx={{
+                            width: `${computedSidebarWidth}px`,
+                            flexShrink: 0,
+                            transition: "width 0.3s ease",
+                            overflow: "hidden",
+                            position: "fixed",
+                            top: 0,
+                            left: 0,
+                            height: "100vh",
+                            zIndex: 1200,
+                            backgroundColor: "#fff",
+                            borderRight: "1px solid #e0e0e0",
+                        }}
+                    >
+                        <TarsilSidebar
+                            isSidebarOpen={isSidebarOpen}
+                            onSidebarClose={handleSidebarClose}
+                            menuItems={menuItems}
+                            sidebarMode={effectiveSidebarMode}
+                        />
+                    </Box>
+                )}
+
+            {isHydrated && !isHomePage && isTablet && !isSidebarOpen && (
                 <Box
                     sx={{
-                        width: `${computedSidebarWidth}px`,
+                        width: `${iconOnlyWidth}px`,
                         flexShrink: 0,
-                        transition: "width 0.3s ease",
-                        overflow: "hidden",
                         position: "fixed",
                         top: 0,
                         left: 0,
@@ -81,30 +128,36 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
                     }}
                 >
                     <TarsilSidebar
-                        isSidebarOpen={isSidebarOpen}
+                        isSidebarOpen={false}
                         onSidebarClose={handleSidebarClose}
                         menuItems={menuItems}
-                        sidebarMode={effectiveSidebarMode}
+                        sidebarMode="iconOnly"
                     />
                 </Box>
             )}
 
             {/* Drawer-only sidebar for mobile */}
-            {!isHomePage && sidebarMode === "drawerFullScreen" && (
-                <TarsilSidebar
-                    isSidebarOpen={isSidebarOpen}
-                    onSidebarClose={handleSidebarClose}
-                    menuItems={menuItems}
-                    sidebarMode={sidebarMode}
-                />
-            )}
+            {isHydrated &&
+                !isHomePage &&
+                (sidebarMode === "drawerFullScreen" ||
+                    (isTablet && isSidebarOpen)) && (
+                    <TarsilSidebar
+                        isSidebarOpen={isSidebarOpen}
+                        onSidebarClose={handleSidebarClose}
+                        menuItems={menuItems}
+                        sidebarMode={effectiveSidebarMode}
+                    />
+                )}
 
             {/* Main content */}
             <Box
                 component="main"
                 sx={{
                     ml:
-                        !isHomePage && sidebarMode !== "drawerFullScreen"
+                        isHydrated &&
+                        !isHomePage &&
+                        sidebarMode !== "drawerFullScreen" &&
+                        (!isTablet || !isSidebarOpen)
                             ? `${computedSidebarWidth}px`
                             : "0px",
                     flexGrow: 1,
@@ -114,7 +167,9 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
                     flexDirection: "column",
                 }}
             >
-                {!isHomePage && <Header onMenuClick={toggleSidebar} />}
+                {isHydrated && !isHomePage && (
+                    <Header onMenuClick={toggleSidebar} />
+                )}
                 {children}
             </Box>
         </Box>

@@ -1,6 +1,6 @@
 import { useMediaQuery, useTheme } from "@mui/material";
 
-export type SidebarMode = "full" | "iconOnly" | "drawerFullScreen";
+export type SidebarMode = "full" | "iconOnly" | "drawerFullScreen" | "drawerTablet";
 
 export const useSidebarMode = (): SidebarMode => {
     const theme = useTheme();

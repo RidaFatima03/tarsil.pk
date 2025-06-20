@@ -58,13 +58,18 @@ export default function ClientSidebarWrapper({
                 display: "flex",
                 flexDirection: "column",
                 alignItems: isIconOnly ? "center" : "stretch",
+                height: isIconOnly ? "100%" : "auto",
+                justifyContent: isIconOnly ? "center" : "flex-start",
             }}
         >
             <List sx={{ pt: 0 }} className="sidebarNav" component="div">
                 {menuItems.map((item) => {
                     if (!item || !item.title || !item.id) return null;
 
-                    if (item.navlabel && !isIconOnly) {
+                    if (item.navlabel) {
+                        if (isIconOnly) {
+                            return null;
+                        }
                         return <NavGroup title={item.title} key={item.id} />;
                     }
 

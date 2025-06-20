@@ -49,12 +49,20 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
         };
 
         const fetchProfileImage = async () => {
+            const cachedImageUrl = sessionStorage.getItem("profileImageUrl");
+            if (cachedImageUrl) {
+                setProfileImageUrl(cachedImageUrl);
+                return;
+            }
+
             try {
                 const imageBlob = await apiService.getBlob(
-                    "/person/getimage/true",
+                    "/person/getimage/true"
                 );
                 const imageUrl = URL.createObjectURL(imageBlob);
                 setProfileImageUrl(imageUrl);
+
+                sessionStorage.setItem("profileImageUrl", imageUrl);
             } catch (error) {
                 console.error("Failed to fetch profile image:", error);
                 setProfileImageUrl(null);
@@ -77,7 +85,7 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
                 return;
             }
 
-            localStorage.removeItem("authToken");
+            sessionStorage.removeItem("profileImageUrl");
 
             if (profileImageUrl) {
                 URL.revokeObjectURL(profileImageUrl);
@@ -103,7 +111,7 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
                 <Tooltip title="Logout" placement="right" arrow>
                     <IconButton
                         onClick={handleLogout}
-                        color="primary"
+                        color="error"
                         size="large"
                     >
                         <IconLogout size={24} />
@@ -175,7 +183,7 @@ const SidebarProfile = ({ isIconOnly = false }: SidebarProfileProps) => {
 
             <Button
                 variant="contained"
-                color="primary"
+                color="error"
                 fullWidth
                 onClick={handleLogout}
                 sx={{
