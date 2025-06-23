@@ -71,10 +71,14 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
     }, [pathname, isHydrated]);
 
     const toggleSidebar = () => {
-        setPersistentSidebarMode((prev) =>
-            prev === "full" ? "iconOnly" : "full"
-        );
-        setUserToggled(true);
+        if (sidebarMode === "drawerFullScreen" || isTablet) {
+            setSidebarOpen((prev) => !prev);
+        } else {
+            setPersistentSidebarMode((prev) =>
+                prev === "full" ? "iconOnly" : "full"
+            );
+            setUserToggled(true);
+        }
     };
 
     const handleSidebarClose = () => {
