@@ -29,8 +29,10 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
 
     // Initialize with safe defaults for SSR
     const [isSidebarOpen, setSidebarOpen] = useState(false);
+    const [userToggled, setUserToggled] = useState(false);
     const [isHomePage, setIsHomePage] = useState(false);
     const [isHydrated, setIsHydrated] = useState(false);
+    const [persistentSidebarMode, setPersistentSidebarMode] = useState<SidebarMode>("full");
 
     // Handle hydration
     useEffect(() => {
@@ -38,7 +40,7 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
     }, []);
 
     useEffect(() => {
-        if (!isHydrated) return;
+        if (!isHydrated || userToggled) return;
 
         if (sidebarMode === "drawerFullScreen") {
             setSidebarOpen(false);
@@ -48,7 +50,8 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
         if (sidebarMode === "full") {
             setSidebarOpen(true);
         }
-    }, [sidebarMode, isHydrated]);
+    }, [sidebarMode, isHydrated, userToggled]);
+
 
     useEffect(() => {
         if (!isHydrated) return;
@@ -68,7 +71,10 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
     }, [pathname, isHydrated]);
 
     const toggleSidebar = () => {
-        setSidebarOpen((prev) => !prev);
+        setPersistentSidebarMode((prev) =>
+            prev === "full" ? "iconOnly" : "full"
+        );
+        setUserToggled(true);
     };
 
     const handleSidebarClose = () => {
@@ -77,12 +83,13 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
 
     const effectiveSidebarMode: SidebarMode = (() => {
         if (sidebarMode === "drawerFullScreen") return "drawerFullScreen";
-        if (sidebarMode === "iconOnly" && isTablet) {
+        if (isTablet && sidebarMode === "iconOnly") {
             return isSidebarOpen ? "drawerTablet" : "iconOnly";
         }
-        if (sidebarMode === "iconOnly") return "iconOnly";
-        if (!isSidebarOpen && sidebarMode === "full") return "iconOnly";
-        return "full";
+        if (isTablet) {
+            return isSidebarOpen ? "drawerTablet" : "iconOnly";
+        }
+        return persistentSidebarMode;
     })();
 
     const computedSidebarWidth =
