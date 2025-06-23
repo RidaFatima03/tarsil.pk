@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import {
     Box,
     Typography,
@@ -20,7 +19,6 @@ const LoginPage = () => {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const router = useRouter();
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -37,7 +35,7 @@ const LoginPage = () => {
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || "Login failed");
 
-            router.push("/dashboard");
+            window.location.href = "/dashboard";
         } catch (err: unknown) {
             if (err instanceof Error) {
                 setError(err.message);

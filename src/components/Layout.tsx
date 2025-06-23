@@ -30,9 +30,12 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
     // Initialize with safe defaults for SSR
     const [isSidebarOpen, setSidebarOpen] = useState(false);
     const [userToggled, setUserToggled] = useState(false);
-    const [isHomePage, setIsHomePage] = useState(false);
+    const [isHomePage, setIsHomePage] = useState(() => {
+        return pathname === "/" || pathname === "/home";
+    });
     const [isHydrated, setIsHydrated] = useState(false);
-    const [persistentSidebarMode, setPersistentSidebarMode] = useState<SidebarMode>("full");
+    const [persistentSidebarMode, setPersistentSidebarMode] =
+        useState<SidebarMode>("full");
 
     // Handle hydration
     useEffect(() => {
@@ -51,7 +54,6 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
             setSidebarOpen(true);
         }
     }, [sidebarMode, isHydrated, userToggled]);
-
 
     useEffect(() => {
         if (!isHydrated) return;
@@ -100,8 +102,8 @@ const Layout: React.FC<LayoutProps> = ({ children, menuItems }) => {
         effectiveSidebarMode === "full"
             ? sidebarWidth
             : effectiveSidebarMode === "iconOnly"
-              ? iconOnlyWidth
-              : 0;
+            ? iconOnlyWidth
+            : 0;
 
     return (
         <Box sx={{ display: "flex", minHeight: "100vh" }}>
