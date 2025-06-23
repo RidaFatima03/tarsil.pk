@@ -55,7 +55,11 @@ const ZonesTable = () => {
 
             if (response.status === "Success") {
                 setZones(response.data.aaData);
-                setTotalRecords(response.data.iTotalRecords);
+                setTotalRecords(
+                searchTerm?.trim()
+                    ? response.data.iTotalDisplayRecords
+                    : response.data.iTotalRecords
+                );
             } else {
                 console.warn(
                     "Zones fetch failed with status:",

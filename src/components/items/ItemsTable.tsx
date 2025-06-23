@@ -94,7 +94,11 @@ const ItemsTable: React.FC<ItemsTableProps> = ({ rights }) => {
 
             if (response.status === "Success") {
                 setItems(response.data.aaData);
-                setTotalRecords(response.data.iTotalRecords);
+                setTotalRecords(
+                searchTerm?.trim()
+                    ? response.data.iTotalDisplayRecords
+                    : response.data.iTotalRecords
+                );
             }
         } catch (error) {
             console.error("Error fetching items:", error);
