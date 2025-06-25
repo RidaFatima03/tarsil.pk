@@ -121,6 +121,7 @@ const ZonesTable = () => {
             onPageChange={handlePageChange}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            initialSearchTerm={searchTerm}
             onBulkDelete={(selected) => {
                 console.log(
                     "Bulk delete zones:",

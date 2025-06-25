@@ -261,6 +261,7 @@ const ItemsTable: React.FC<ItemsTableProps> = ({ rights }) => {
                 onDelete={handleDelete}
                 onBulkDelete={handleBulkDelete}
                 clearSelection={clearTableSelection}
+                initialSearchTerm={searchTerm}
             />
             <AddItemModal
                 open={addModalOpen}

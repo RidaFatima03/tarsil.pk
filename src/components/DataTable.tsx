@@ -59,6 +59,7 @@ interface DataTableProps {
     onBulkDelete?: (selectedIndices: number[]) => void;
     clearSelection?: boolean;
     onAddItemClick?: () => void;
+    initialSearchTerm?: string;
 }
 
 const DataTable: React.FC<DataTableProps> = ({
@@ -81,12 +82,13 @@ const DataTable: React.FC<DataTableProps> = ({
     onBulkDelete,
     clearSelection,
     onAddItemClick,
+    initialSearchTerm,
 }) => {
     const theme = useTheme();
     const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
 
     const [selected, setSelected] = useState<number[]>([]);
-    const [searchTerm, setSearchTerm] = useState<string>("");
+    const [searchTerm, setSearchTerm] = useState<string>(initialSearchTerm || "");
     const [sortConfig, setSortConfig] = useState<SortConfig | null>(
         currentSort || null,
     );
@@ -586,99 +588,126 @@ const DataTable: React.FC<DataTableProps> = ({
                         borderTop: "1px solid #dee2e6",
                     }}
                 >
-                    {/* Left section: arrows and pagination controls */}
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 8,
-                        }}
-                    >
-                        {/* Left Arrow */}
+                    {/* Pagination Controls */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        {/* First Page Button */}
                         <IconButton
-                            onClick={() => {
-                                if (page > 0)
-                                    onPageChange?.(page - 1, rowsPerPage);
-                            }}
+                            onClick={() => onPageChange?.(0, rowsPerPage)}
                             disabled={page === 0}
                             size="small"
                         >
-                            <span style={{ fontSize: "1.2rem" }}>←</span>
+                            <span style={{ fontSize: "1rem" }}>{"<<"}</span>
                         </IconButton>
 
-                        {/* Page numbers */}
-                        <Typography
-                            component="span"
-                            sx={{
-                                fontWeight: "bold",
-                                fontSize: "0.9rem",
-                                color: "#007bff",
-                                minWidth: 24,
-                                textAlign: "center",
-                            }}
-                        >
-                            {page + 1}
-                        </Typography>
-
-                        {totalRecords && totalRecords > rowsPerPage * 2 && (
-                            <>
-                                <Typography component="span" sx={{ mx: 1 }}>
-                                    ...
-                                </Typography>
-                                <Typography
-                                    component="span"
-                                    sx={{ fontSize: "0.9rem", color: "#333" }}
-                                >
-                                    {Math.ceil(totalRecords / rowsPerPage)}
-                                </Typography>
-                            </>
-                        )}
-
-                        {/* Right Arrow */}
+                        {/* Previous Page */}
                         <IconButton
-                            onClick={() => {
-                                const lastPage =
-                                    Math.ceil(
-                                        (totalRecords || 0) / rowsPerPage,
-                                    ) - 1;
-                                if (page < lastPage)
-                                    onPageChange?.(page + 1, rowsPerPage);
-                            }}
+                            onClick={() => onPageChange?.(page - 1, rowsPerPage)}
+                            disabled={page === 0}
+                            size="small"
+                        >
+                            <span style={{ fontSize: "1rem" }}>{"<"}</span>
+                        </IconButton>
+
+                        {/* Dynamic Page Numbers */}
+                        {(() => {
+                            const totalPages = Math.ceil((totalRecords || 0) / rowsPerPage);
+                            const pageButtons: (number | "ellipsis")[] = [];
+
+                            const showFirstPages = [0, 1, 2];
+                            const showLastPages = [totalPages - 3, totalPages - 2, totalPages - 1];
+                            const current = page;
+
+                            const added = new Set<number>();
+
+                            // Helper to add a page safely
+                            const tryAdd = (p: number) => {
+                                if (p >= 0 && p < totalPages && !added.has(p)) {
+                                    pageButtons.push(p);
+                                    added.add(p);
+                                }
+                            };
+
+                            // Add first 3
+                            showFirstPages.forEach(tryAdd);
+
+                            // Ellipsis between first block and current
+                            if (current > 3) {
+                                pageButtons.push("ellipsis");
+                            }
+
+                            // Add current if it's not already shown
+                            if (!added.has(current) && current < totalPages - 3) {
+                                tryAdd(current);
+                            }
+
+                            // Ellipsis between current and last block
+                            if (current < totalPages - 4) {
+                                pageButtons.push("ellipsis");
+                            }
+
+                            // Add last 3
+                            showLastPages.forEach(tryAdd);
+
+                            return pageButtons.map((p, index) =>
+                                p === "ellipsis" ? (
+                                    <span key={`ellipsis-${index}`} style={{ padding: "0 4px" }}>
+                                        ...
+                                    </span>
+                                ) : (
+                                    <Button
+                                        key={`page-${p}`}
+                                        variant={p === page ? "contained" : "text"}
+                                        color={p === page ? "primary" : "inherit"}
+                                        size="small"
+                                        onClick={() => onPageChange?.(p, rowsPerPage)}
+                                        sx={{ minWidth: 32 }}
+                                    >
+                                        {p + 1}
+                                    </Button>
+                                )
+                            );
+                        })()}
+
+                        {/* Next Page */}
+                        <IconButton
+                            onClick={() => onPageChange?.(page + 1, rowsPerPage)}
                             disabled={
-                                page >=
-                                Math.ceil((totalRecords || 0) / rowsPerPage) - 1
+                                page >= Math.ceil((totalRecords || 0) / rowsPerPage) - 1
                             }
                             size="small"
                         >
-                            <span style={{ fontSize: "1.2rem" }}>→</span>
+                            <span style={{ fontSize: "1rem" }}>{">"}</span>
                         </IconButton>
 
-                        {/* Page label */}
+                        {/* Last Page Button */}
+                        <IconButton
+                            onClick={() =>
+                                onPageChange?.(
+                                    Math.ceil((totalRecords || 0) / rowsPerPage) - 1,
+                                    rowsPerPage
+                                )
+                            }
+                            disabled={
+                                page >= Math.ceil((totalRecords || 0) / rowsPerPage) - 1
+                            }
+                            size="small"
+                        >
+                            <span style={{ fontSize: "1rem" }}>{">>"}</span>
+                        </IconButton>
+
+                        {/* Page Selector Dropdown */}
                         <TextField
                             select
                             SelectProps={{ native: true }}
                             value={page}
-                            onChange={(e) => {
-                                const selectedPage = parseInt(
-                                    e.target.value,
-                                    10,
-                                );
-                                onPageChange?.(selectedPage, rowsPerPage);
-                            }}
+                            onChange={(e) =>
+                                onPageChange?.(parseInt(e.target.value), rowsPerPage)
+                            }
                             size="small"
-                            sx={{
-                                minWidth: 90,
-                                ml: 1,
-                                "& select": {
-                                    padding: "6px 8px",
-                                    fontSize: "0.875rem",
-                                },
-                            }}
+                            sx={{ ml: 1, minWidth: 90 }}
                         >
                             {Array.from({
-                                length: Math.ceil(
-                                    (totalRecords || 0) / rowsPerPage,
-                                ),
+                                length: Math.ceil((totalRecords || 0) / rowsPerPage),
                             }).map((_, i) => (
                                 <option key={i} value={i}>
                                     Page {i + 1}
@@ -687,18 +716,14 @@ const DataTable: React.FC<DataTableProps> = ({
                         </TextField>
                     </div>
 
-                    {/* Right section: summary */}
-                    <Typography
-                        variant="body2"
-                        sx={{
-                            color: "#333",
-                            ml: isSmallScreen ? 3 : 2,
-                        }}
-                    >
-                        Showing {page * rowsPerPage + 1} to{" "}
-                        {Math.min((page + 1) * rowsPerPage, totalRecords || 0)}{" "}
-                        of {totalRecords || 0} entries
-                    </Typography>
+                    <Typography variant="body2">
+                    {(totalRecords || 0) === 0
+                        ? "No entries"
+                        : `Showing ${page * rowsPerPage + 1} to ${
+                            Math.min((page + 1) * rowsPerPage, totalRecords || 0)
+                        } of ${totalRecords || 0} entries`}
+                </Typography>
+
                 </div>
             )}
         </>
