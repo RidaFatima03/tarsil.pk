@@ -110,6 +110,15 @@ export async function POST(request: NextRequest) {
             httpOnly: true,
         });
 
+        response.cookies.set("refreshToken", userData.refreshToken, {
+            path: "/",
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 24 * 60 * 60, // 1 day
+            httpOnly: true,
+        });
+
+
         return response;
     } catch (error: unknown) {
         console.error("Login error:", error);
